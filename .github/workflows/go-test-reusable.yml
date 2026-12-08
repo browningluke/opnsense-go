@@ -58,7 +58,7 @@ jobs:
               "dnsmasq":  ["dnsmasq"],
               "ipsec":    ["ipsec"],
               "firewall": ["firewall"],
-              "other":    ["api", "auth", "bind", "core", "cron", "diagnostics",
+              "other":    ["api", "auth", "bind", "core", "cron", "dhcrelay", "diagnostics",
                            "dyndns", "interfaces", "kea", "mdnsrepeater", "monit",
                            "openvpn", "quagga", "routes", "routing", "syslog", "trust",
                            "unbound", "wireguard"],
