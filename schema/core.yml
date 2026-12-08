@@ -1,5 +1,34 @@
 ---
 name: core
+reconfigureEndpoint: ""
+resources:
+  - name: Tunable
+    filename: tunable
+    monad: sysctl
+    endpoints:
+      add: "/core/tunables/add_item"
+      get: "/core/tunables/get_item"
+      update: "/core/tunables/set_item"
+      delete: "/core/tunables/del_item"
+      reconfigure: "/core/tunables/reconfigure"
+    attrs:
+      - name: Tunable
+        type: string
+        key: tunable
+      - name: Value
+        type: string
+        key: value
+      - name: Description
+        type: string
+        key: descr
+      - name: DefaultValue
+        type: string
+        key: default_value
+        omitEmpty: true
+      - name: Type
+        type: string
+        key: type
+        omitEmpty: true
 rpc:
   - name: "System"
     filename: system
@@ -117,3 +146,63 @@ rpc:
             optional: false
             type: string
         result_type: "ServiceActionResult"
+  - name: Hasync
+    filename: hasync
+    rpc_calls:
+      - name: Get
+        endpoint: /core/hasync/get
+        method: GET
+        result_type: HasyncSettingsWrapper
+      - name: Set
+        endpoint: /core/hasync/set
+        method: POST
+        params:
+          - name: hasync
+            optional: true
+            bodyParameter: false
+            customType: HasyncSettings
+        result_type: api.ActionResult
+      - name: Reconfigure
+        endpoint: /core/hasync/reconfigure
+        method: POST
+        result_type: api.ReconfigureStatusResult
+    customTypes:
+      HasyncSettingsWrapper:
+      - name: Hasync
+        type: HasyncSettings
+        key: hasync
+
+      HasyncSettings:
+      - name: DisablePreempt
+        type: string
+        key: disablepreempt
+      - name: DisconnectPPPs
+        type: string
+        key: disconnectppps
+      - name: PfsyncInterface
+        type: SelectedMap
+        key: pfsyncinterface
+      - name: PfsyncPeerIp
+        type: string
+        key: pfsyncpeerip
+      - name: PfsyncVersion
+        type: SelectedMap
+        key: pfsyncversion
+      - name: PfsyncDefer
+        type: string
+        key: pfsyncdefer
+      - name: SynchronizeToIp
+        type: string
+        key: synchronizetoip
+      - name: VerifyPeer
+        type: string
+        key: verifypeer
+      - name: Username
+        type: string
+        key: username
+      - name: Password
+        type: string
+        key: password
+      - name: SyncItems
+        type: SelectedMapList
+        key: syncitems
