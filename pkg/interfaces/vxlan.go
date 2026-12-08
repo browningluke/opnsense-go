@@ -20,7 +20,7 @@ var VxlanOpts = api.ReqOpts{
 // Data structs
 
 type Vxlan struct {
-	DeviceId   string          `json:"deviceId"`
+	DeviceId   string          `json:"deviceId,omitempty"`
 	VxlanId    string          `json:"vxlanid"`
 	Local      string          `json:"vxlanlocal"`
 	LocalPort  string          `json:"vxlanlocalport"`
