@@ -33,7 +33,7 @@ type Server struct {
 	Gateway       string              `json:"gateway"`
 	Peers         api.SelectedMapList `json:"peers"`
 	CarpDependOn  api.SelectedMap     `json:"carp_depend_on"`
-	Debug         string              `json:"debug"`
+	Debug         string              `json:"debug,omitempty"`
 }
 
 // CRUD operations
