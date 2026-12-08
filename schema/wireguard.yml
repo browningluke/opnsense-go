@@ -57,6 +57,7 @@ resources:
       - name: Debug
         type: string
         key: debug
+        omitEmpty: true
 
   - name: Client
     filename: client
