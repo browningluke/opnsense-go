@@ -2,7 +2,11 @@ package interfaces
 
 import (
 	"context"
+	"crypto/tls"
+	"encoding/json"
+	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -11,6 +15,11 @@ import (
 
 // Requires OPNsense >= 26.7.7 (core interfaces/assignment API).
 func TestAssignment(t *testing.T) {
+	// 26.7 to 26.7.6 serve the API but addItem returns a random UUID instead of
+	// the optN identifier that getItem/delItem expect (opnsense/core 26.7.7).
+	if v := opnsenseVersion(t); versionBelow(v, 26, 7, 7) {
+		t.Skipf("interfaces/assignment API needs OPNsense 26.7.7+, target runs %s", v)
+	}
 	c := Controller{Api: api.NewClient(api.Options{
 		Uri:           os.Getenv("OPNSENSE_URI"),
 		APIKey:        os.Getenv("OPNSENSE_API_KEY"),
@@ -78,5 +87,52 @@ func TestAssignment(t *testing.T) {
 	}
 	if got.Description != "TFTEST2" || got.IPv4Address != "192.0.2.2/24" {
 		t.Fatalf("update not applied: %+v", got)
+	}
+}
+
+func opnsenseVersion(t *testing.T) string {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, os.Getenv("OPNSENSE_URI")+"/api/core/firmware/status", nil)
+	if err != nil {
+		t.Fatalf("firmware status: %v", err)
+	}
+	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
+	client := &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatalf("firmware status: %v", err)
+	}
+	defer resp.Body.Close()
+	var status struct {
+		Product struct {
+			Version string `json:"product_version"`
+		} `json:"product"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&status); err != nil || status.Product.Version == "" {
+		t.Fatalf("firmware status: no product_version (http %d, %v)", resp.StatusCode, err)
+	}
+	return status.Product.Version
+}
+
+// versionBelow reports whether an OPNsense version like "26.7.6" or "26.7_4" is older than want.
+func versionBelow(v string, want ...int) bool {
+	parts := strings.FieldsFunc(v, func(r rune) bool { return r == '.' || r == '_' || r == '-' })
+	for i, w := range want {
+		n := 0
+		if i < len(parts) {
+			n, _ = strconv.Atoi(parts[i])
+		}
+		if n != w {
+			return n < w
+		}
+	}
+	return false
+}
+
+func TestVersionBelow(t *testing.T) {
+	for v, below := range map[string]bool{"26.7": true, "26.7.6": true, "26.7.7": false, "26.7.9": false, "26.1.11": true, "27.1": false, "26.7.7_1": false} {
+		if got := versionBelow(v, 26, 7, 7); got != below {
+			t.Errorf("versionBelow(%q, 26.7.7) = %v, want %v", v, got, below)
+		}
 	}
 }
