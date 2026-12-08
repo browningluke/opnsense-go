@@ -42,6 +42,7 @@ resources:
       - name: DeviceId
         type: string
         key: deviceId
+        omitEmpty: true
       - name: VxlanId
         type: string
         key: vxlanid
