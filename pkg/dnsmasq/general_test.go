@@ -36,13 +36,14 @@ func TestGeneral(t *testing.T) {
 
 	// Default settings from out-of-box install opnsense 25.7
 	reqObj := &GeneralSettings{
-		IsEnabled:   "1",
-		DNS_Port:    "0",
-		DNS_NoIdent: "1",
+		IsEnabled:       "1",
+		DNS_Port:        "0",
+		DNS_NoIdent:     "1",
+		DNS_ExpandHosts: "1",
 		DHCPSettings: GeneralDHCPSettings{
 			FQDN:                  "1",
 			RegisterFirewallRules: "1",
-			DisableHASync:         "1", 
+			DisableHASync:         "1",
 			LocalDomain:           "1",
 			HostPing:              "1",
 		},
@@ -63,17 +64,22 @@ func TestGeneral(t *testing.T) {
 	if respGet.Dnsmasq.DHCPSettings.DisableHASync != reqObj.DHCPSettings.DisableHASync {
 		t.Fatalf("Failed to set DisableHASync")
 	}
+	// expand_hosts exists since 26.7; older versions return no value.
+	if v := respGet.Dnsmasq.DNS_ExpandHosts; v != "" && v != "1" {
+		t.Fatalf("Failed to set DNS_ExpandHosts, got %q", v)
+	}
 
 	// Resetting
 	// Default settings from out-of-box install opnsense 25.7
 	reqObj = &GeneralSettings{
-		IsEnabled:   "1",
-		DNS_Port:    "0",
-		DNS_NoIdent: "1",
+		IsEnabled:       "1",
+		DNS_Port:        "0",
+		DNS_NoIdent:     "1",
+		DNS_ExpandHosts: "0",
 		DHCPSettings: GeneralDHCPSettings{
 			FQDN:                  "1",
 			RegisterFirewallRules: "1",
-			DisableHASync:         "0", 
+			DisableHASync:         "0",
 			LocalDomain:           "0",
 			HostPing:              "1",
 		},

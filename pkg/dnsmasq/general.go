@@ -32,6 +32,7 @@ type GeneralSettings struct {
 	Interface                               api.SelectedMapList `json:"interface"`
 	StrictInterfaceBinding                  string              `json:"strictbind"`
 	DNS_Port                                string              `json:"port"`
+	DNS_ExpandHosts                         string              `json:"expand_hosts,omitempty"`
 	DNS_DNSSEC                              string              `json:"dnssec"`
 	DNS_NoHostLookup                        string              `json:"no_hosts"`
 	DNS_LogDnsQueries                       string              `json:"log_queries"`

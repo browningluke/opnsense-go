@@ -632,6 +632,10 @@ rpc:
       - name: DNS_Port
         type: string
         key: port
+      - name: DNS_ExpandHosts
+        type: string
+        key: expand_hosts
+        omitEmpty: true # 26.7+
       - name: DNS_DNSSEC
         type: string
         key: dnssec
