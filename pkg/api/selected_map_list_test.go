@@ -51,6 +51,15 @@ func TestSelectedMapList_UnmarshalJSON(t *testing.T) {
 			wantErr:  false,
 		},
 		{
+			name: "selected blank placeholder is dropped",
+			input: `{
+				"": {"selected": 1, "value": ""},
+				"K1": {"selected": 0, "value": "value1"}
+			}`,
+			expected: SelectedMapList{},
+			wantErr:  false,
+		},
+		{
 			name: "multiple selected items",
 			input: `{
 				"zebra": {"selected": true, "value": "z"},
