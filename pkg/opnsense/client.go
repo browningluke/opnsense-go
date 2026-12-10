@@ -6,6 +6,7 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/auth"
 	"github.com/browningluke/opnsense-go/pkg/bind"
+	"github.com/browningluke/opnsense-go/pkg/captiveportal"
 	"github.com/browningluke/opnsense-go/pkg/core"
 	"github.com/browningluke/opnsense-go/pkg/cron"
 	"github.com/browningluke/opnsense-go/pkg/dhcrelay"
@@ -33,6 +34,7 @@ import (
 type Client interface {
 	Auth() *auth.Controller
 	Bind() *bind.Controller
+	Captiveportal() *captiveportal.Controller
 	Core() *core.Controller
 	Cron() *cron.Controller
 	Dhcrelay() *dhcrelay.Controller
@@ -71,6 +73,10 @@ func (c *client) Auth() *auth.Controller {
 
 func (c *client) Bind() *bind.Controller {
 	return &bind.Controller{Api: c.a}
+}
+
+func (c *client) Captiveportal() *captiveportal.Controller {
+	return &captiveportal.Controller{Api: c.a}
 }
 
 func (c *client) Core() *core.Controller {
