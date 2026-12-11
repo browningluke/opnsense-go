@@ -20,9 +20,12 @@ var OSPFAreaOpts = api.ReqOpts{
 // Data structs
 
 type OSPFArea struct {
-	Enabled string          `json:"enabled"`
-	AreaID  string          `json:"id"`
-	Type    api.SelectedMap `json:"type"`
+	Enabled             string              `json:"enabled"`
+	AreaID              string              `json:"id"`
+	Type                api.SelectedMap     `json:"type"`
+	Ranges              api.SelectedMapList `json:"ranges"`
+	LinkedPrefixListIn  api.SelectedMap     `json:"linkedPrefixlistIn,omitempty"`
+	LinkedPrefixListOut api.SelectedMap     `json:"linkedPrefixlistOut,omitempty"`
 }
 
 // CRUD operations

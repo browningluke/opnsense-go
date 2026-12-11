@@ -20,7 +20,10 @@ func skipIfUnavailable(t *testing.T, err error) {
 
 func newController(t *testing.T) Controller {
 	t.Helper()
-	return Controller{
+	if os.Getenv("OPNSENSE_URI") == "" || os.Getenv("OPNSENSE_API_KEY") == "" || os.Getenv("OPNSENSE_API_SECRET") == "" {
+		t.Skip("OPNSENSE_URI/OPNSENSE_API_KEY/OPNSENSE_API_SECRET not set")
+	}
+	c := Controller{
 		Api: api.NewClient(api.Options{
 			Uri:           os.Getenv("OPNSENSE_URI"),
 			APIKey:        os.Getenv("OPNSENSE_API_KEY"),
@@ -31,6 +34,39 @@ func newController(t *testing.T) Controller {
 			MaxRetries:    4,
 		}),
 	}
+	// The CI image has no plugins; every quagga endpoint 404s without os-frr.
+	if _, err := c.GeneralGet(context.Background()); err != nil && strings.Contains(err.Error(), "404") {
+		t.Skip("os-frr plugin not installed")
+	}
+	return c
+}
+
+// frr2 reports whether the box runs os-frr 2.0+ (OPNsense 26.7), where OSPF
+// network and interface areas reference an area by UUID instead of its ID,
+// and OSPFv3 has areas but no networks. Only 2.0 serves ospf6settings/get_area.
+func frr2(t *testing.T, c Controller) bool {
+	t.Helper()
+	_, err := c.GetOSPF6Area(context.Background(), "")
+	if err != nil && !strings.Contains(err.Error(), "404") {
+		t.Fatalf("probing os-frr version: %v", err)
+	}
+	return err == nil
+}
+
+// ospfArea returns the value an OSPF network or interface uses for area 0.0.0.0:
+// a new area's UUID on os-frr 2.0+, the dotted ID on 1.x.
+func ospfArea(t *testing.T, c Controller) api.SelectedMap {
+	t.Helper()
+	if !frr2(t, c) {
+		return "0.0.0.0"
+	}
+	ctx := context.Background()
+	id, err := c.AddOSPFArea(ctx, &OSPFArea{Enabled: "1", AreaID: "0.0.0.0"})
+	if err != nil {
+		t.Fatalf("AddOSPFArea failed: %v", err)
+	}
+	t.Cleanup(func() { _ = c.DeleteOSPFArea(ctx, id) })
+	return api.SelectedMap(id)
 }
 
 // ---- General singleton ----
@@ -111,14 +147,14 @@ func TestBFDNeighbor(t *testing.T) {
 	ctx := context.Background()
 
 	nb := &BFDNeighbor{
-		Enabled:            "1",
-		Description:        "test-bfd-neighbor",
-		Address:            "192.0.2.1",
-		MultiHop:           "0",
-		LocalAddress:       "",
-		DetectMultiplier:   "3",
-		ReceiveInterval:    "300",
-		TransmitInterval:   "300",
+		Enabled:          "1",
+		Description:      "test-bfd-neighbor",
+		Address:          "192.0.2.1",
+		MultiHop:         "0",
+		LocalAddress:     "",
+		DetectMultiplier: "3",
+		ReceiveInterval:  "300",
+		TransmitInterval: "300",
 	}
 
 	id, err := c.AddBFDNeighbor(ctx, nb)
@@ -206,12 +242,12 @@ func TestBGPPeerGroup(t *testing.T) {
 	ctx := context.Background()
 
 	pg := &BGPPeerGroup{
-		Enabled:        "1",
-		Name:           "test-peergroup",
-		RemoteASMode:   api.SelectedMap(""),
-		RemoteAS:       "65002",
-		Family:         api.SelectedMap("ipv4"),
-		NextHopSelf:    "0",
+		Enabled:          "1",
+		Name:             "test-peergroup",
+		RemoteASMode:     api.SelectedMap(""),
+		RemoteAS:         "65002",
+		Family:           api.SelectedMap("ipv4"),
+		NextHopSelf:      "0",
 		DefaultOriginate: "0",
 	}
 
@@ -488,11 +524,11 @@ func TestBGPNeighbor(t *testing.T) {
 	ctx := context.Background()
 
 	nb := &BGPNeighbor{
-		Enabled:     "1",
-		Description: "test-bgp-neighbor",
-		PeerIP:      "192.0.2.2",
+		Enabled:      "1",
+		Description:  "test-bgp-neighbor",
+		PeerIP:       "192.0.2.2",
 		RemoteASMode: api.SelectedMap(""),
-		RemoteAS:    "65100",
+		RemoteAS:     "65100",
 	}
 
 	id, err := c.AddBGPNeighbor(ctx, nb)
@@ -621,10 +657,11 @@ func TestOSPFNetwork(t *testing.T) {
 	c := newController(t)
 	ctx := context.Background()
 
+	area := ospfArea(t, c)
 	net := &OSPFNetwork{
 		Enabled: "1",
 		IPAddr:  "10.0.0.0",
-		Area:    "0.0.0.0",
+		Area:    area,
 		NetMask: "24",
 	}
 
@@ -638,8 +675,8 @@ func TestOSPFNetwork(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetOSPFNetwork failed: %v", err)
 	}
-	if got.IPAddr != net.IPAddr {
-		t.Fatalf("ipaddr mismatch: got %s, want %s", got.IPAddr, net.IPAddr)
+	if got.IPAddr != net.IPAddr || got.Area != area {
+		t.Fatalf("got ipaddr %s area %s, want %s %s", got.IPAddr, got.Area, net.IPAddr, area)
 	}
 
 	net.NetMask = "16"
@@ -1036,5 +1073,136 @@ func TestStaticRoute(t *testing.T) {
 
 	if err := c.DeleteStaticRoute(ctx, id); err != nil {
 		t.Fatalf("DeleteStaticRoute failed: %v", err)
+	}
+}
+
+// ---- OSPF Interface ----
+
+func TestOSPFInterface(t *testing.T) {
+	c := newController(t)
+	ctx := context.Background()
+
+	area := ospfArea(t, c)
+	iface := &OSPFInterface{
+		Enabled:       "1",
+		InterfaceName: api.SelectedMap("wan"),
+		Area:          area,
+		Cost:          "10",
+	}
+	id, err := c.AddOSPFInterface(ctx, iface)
+	if err != nil {
+		t.Fatalf("AddOSPFInterface failed: %v", err)
+	}
+	t.Cleanup(func() { _ = c.DeleteOSPFInterface(ctx, id) })
+
+	got, err := c.GetOSPFInterface(ctx, id)
+	if err != nil {
+		t.Fatalf("GetOSPFInterface failed: %v", err)
+	}
+	if got.InterfaceName != "wan" || got.Area != area || got.Cost != "10" {
+		t.Fatalf("got interface %s area %s cost %s", got.InterfaceName, got.Area, got.Cost)
+	}
+
+	iface.Cost = "20"
+	if err := c.UpdateOSPFInterface(ctx, id, iface); err != nil {
+		t.Fatalf("UpdateOSPFInterface failed: %v", err)
+	}
+	if got, err = c.GetOSPFInterface(ctx, id); err != nil || got.Cost != "20" {
+		t.Fatalf("GetOSPFInterface after update = %+v, %v", got, err)
+	}
+	if err := c.DeleteOSPFInterface(ctx, id); err != nil {
+		t.Fatalf("DeleteOSPFInterface failed: %v", err)
+	}
+}
+
+// ---- OSPF Neighbor ----
+
+func TestOSPFNeighbor(t *testing.T) {
+	c := newController(t)
+	ctx := context.Background()
+
+	nb := &OSPFNeighbor{Enabled: "1", Address: "192.0.2.10"}
+	id, err := c.AddOSPFNeighbor(ctx, nb)
+	if err != nil {
+		t.Fatalf("AddOSPFNeighbor failed: %v", err)
+	}
+	t.Cleanup(func() { _ = c.DeleteOSPFNeighbor(ctx, id) })
+
+	nb.Address = "192.0.2.11"
+	if err := c.UpdateOSPFNeighbor(ctx, id, nb); err != nil {
+		t.Fatalf("UpdateOSPFNeighbor failed: %v", err)
+	}
+	got, err := c.GetOSPFNeighbor(ctx, id)
+	if err != nil || got.Address != "192.0.2.11" {
+		t.Fatalf("GetOSPFNeighbor = %+v, %v", got, err)
+	}
+	if err := c.DeleteOSPFNeighbor(ctx, id); err != nil {
+		t.Fatalf("DeleteOSPFNeighbor failed: %v", err)
+	}
+}
+
+// ---- OSPFv3 Area (os-frr 2.0+) ----
+
+func TestOSPF6Area(t *testing.T) {
+	c := newController(t)
+	ctx := context.Background()
+	if !frr2(t, c) {
+		t.Skip("OSPFv3 areas need os-frr 2.0 (OPNsense 26.7)")
+	}
+
+	// OSPFv3 areas have no stub type; blank means normal.
+	area := &OSPF6Area{Enabled: "1", AreaID: "0.0.0.2"}
+	id, err := c.AddOSPF6Area(ctx, area)
+	if err != nil {
+		t.Fatalf("AddOSPF6Area failed: %v", err)
+	}
+	t.Cleanup(func() { _ = c.DeleteOSPF6Area(ctx, id) })
+
+	area.Type = api.SelectedMap("nssa")
+	if err := c.UpdateOSPF6Area(ctx, id, area); err != nil {
+		t.Fatalf("UpdateOSPF6Area failed: %v", err)
+	}
+	got, err := c.GetOSPF6Area(ctx, id)
+	if err != nil || got.AreaID != "0.0.0.2" || got.Type != "nssa" {
+		t.Fatalf("GetOSPF6Area = %+v, %v", got, err)
+	}
+	if err := c.DeleteOSPF6Area(ctx, id); err != nil {
+		t.Fatalf("DeleteOSPF6Area failed: %v", err)
+	}
+}
+
+// ---- OSPFv3 Interface ----
+
+func TestOSPF6Interface(t *testing.T) {
+	c := newController(t)
+	ctx := context.Background()
+
+	var area api.SelectedMap = "0.0.0.0"
+	if frr2(t, c) {
+		aid, err := c.AddOSPF6Area(ctx, &OSPF6Area{Enabled: "1", AreaID: "0.0.0.0"})
+		if err != nil {
+			t.Fatalf("AddOSPF6Area failed: %v", err)
+		}
+		t.Cleanup(func() { _ = c.DeleteOSPF6Area(ctx, aid) })
+		area = api.SelectedMap(aid)
+	}
+
+	iface := &OSPF6Interface{Enabled: "1", InterfaceName: api.SelectedMap("wan"), Area: area, Cost: "10"}
+	id, err := c.AddOSPF6Interface(ctx, iface)
+	if err != nil {
+		t.Fatalf("AddOSPF6Interface failed: %v", err)
+	}
+	t.Cleanup(func() { _ = c.DeleteOSPF6Interface(ctx, id) })
+
+	iface.Cost = "20"
+	if err := c.UpdateOSPF6Interface(ctx, id, iface); err != nil {
+		t.Fatalf("UpdateOSPF6Interface failed: %v", err)
+	}
+	got, err := c.GetOSPF6Interface(ctx, id)
+	if err != nil || got.Area != area || got.Cost != "20" {
+		t.Fatalf("GetOSPF6Interface = %+v, %v", got, err)
+	}
+	if err := c.DeleteOSPF6Interface(ctx, id); err != nil {
+		t.Fatalf("DeleteOSPF6Interface failed: %v", err)
 	}
 }

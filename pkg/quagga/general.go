@@ -27,6 +27,7 @@ type QuaggaGeneral struct {
 	EnableSNMP   string          `json:"enablesnmp"`
 	SyslogLevel  api.SelectedMap `json:"sysloglevel"`
 	FWRules      string          `json:"fwrules"`
+	ManualConfig string          `json:"manual_config,omitempty"`
 }
 
 // GeneralGet executes the Get RPC call of the General controller

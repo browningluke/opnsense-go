@@ -102,6 +102,12 @@ func TestSelectedMap_UnmarshalJSON(t *testing.T) {
 			wantErr:  false,
 		},
 		{
+			name:     "plain string",
+			input:    `"0.0.0.0"`,
+			expected: SelectedMap("0.0.0.0"),
+			wantErr:  false,
+		},
+		{
 			name:    "invalid json",
 			input:   `{invalid json}`,
 			wantErr: true,

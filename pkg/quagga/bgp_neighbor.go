@@ -46,7 +46,7 @@ type BGPNeighbor struct {
 	RemovePrivateAS            api.SelectedMap     `json:"removeprivateas"`
 	AllowASIn                  api.SelectedMap     `json:"allowas_in"`
 	DisableConnectedCheck      string              `json:"disable_connected_check"`
-	AttributeUnchanged         api.SelectedMapList `json:"attributeunchanged"`
+	AttributeUnchanged         api.SelectedMap     `json:"attributeunchanged"`
 	Capabilities               api.SelectedMapList `json:"capabilities"`
 	PrefixListIn               api.SelectedMap     `json:"linkedPrefixlistIn"`
 	PrefixListOut              api.SelectedMap     `json:"linkedPrefixlistOut"`

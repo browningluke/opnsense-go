@@ -20,12 +20,12 @@ var OSPFRouteMapOpts = api.ReqOpts{
 // Data structs
 
 type OSPFRouteMap struct {
-	Enabled    string          `json:"enabled"`
-	Name       string          `json:"name"`
-	Action     api.SelectedMap `json:"action"`
-	RouteMapID string          `json:"id"`
-	PrefixList api.SelectedMap `json:"match2"`
-	Set        string          `json:"set"`
+	Enabled    string              `json:"enabled"`
+	Name       string              `json:"name"`
+	Action     api.SelectedMap     `json:"action"`
+	RouteMapID string              `json:"id"`
+	PrefixList api.SelectedMapList `json:"match2"`
+	Set        string              `json:"set"`
 }
 
 // CRUD operations

@@ -22,10 +22,11 @@ var OSPFInterfaceOpts = api.ReqOpts{
 type OSPFInterface struct {
 	Enabled            string          `json:"enabled"`
 	InterfaceName      api.SelectedMap `json:"interfacename"`
+	Passive            string          `json:"passive,omitempty"`
 	AuthType           api.SelectedMap `json:"authtype"`
 	AuthKey            string          `json:"authkey"`
-	AuthKeyID          string          `json:"authkey_id"`
-	Area               string          `json:"area"`
+	AuthKeyID          string          `json:"authkey_id,omitempty"`
+	Area               api.SelectedMap `json:"area"`
 	Cost               string          `json:"cost"`
 	CostDemoted        string          `json:"cost_demoted"`
 	CARPDependOn       api.SelectedMap `json:"carp_depend_on"`

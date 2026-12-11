@@ -93,7 +93,7 @@ resources:
         type: string
         key: disable_connected_check
       - name: AttributeUnchanged
-        type: SelectedMapList
+        type: SelectedMap
         key: attributeunchanged
       - name: Capabilities
         type: SelectedMapList
@@ -365,6 +365,18 @@ resources:
       - name: Type
         type: SelectedMap
         key: type
+      # os-frr 2.0+ (OPNsense 26.7) only; 1.x keeps these on the network.
+      - name: Ranges
+        type: SelectedMapList
+        key: ranges
+      - name: LinkedPrefixListIn
+        type: SelectedMap
+        key: linkedPrefixlistIn
+        omitEmpty: true
+      - name: LinkedPrefixListOut
+        type: SelectedMap
+        key: linkedPrefixlistOut
+        omitEmpty: true
 
   - name: OSPFInterface
     filename: ospf_interface
@@ -381,6 +393,10 @@ resources:
       - name: InterfaceName
         type: SelectedMap
         key: interfacename
+      - name: Passive
+        type: string
+        key: passive
+        omitEmpty: true
       - name: AuthType
         type: SelectedMap
         key: authtype
@@ -390,8 +406,10 @@ resources:
       - name: AuthKeyID
         type: string
         key: authkey_id
+        omitEmpty: true
+      # os-frr 2.0+ (OPNsense 26.7): UUID of an area. os-frr 1.x: the area ID itself, e.g. "0.0.0.0".
       - name: Area
-        type: string
+        type: SelectedMap
         key: area
       - name: Cost
         type: string
@@ -467,21 +485,26 @@ resources:
       - name: IPAddr
         type: string
         key: ipaddr
+      # os-frr 2.0+ (OPNsense 26.7): UUID of an OSPFArea. os-frr 1.x: the area ID itself, e.g. "0.0.0.0".
       - name: Area
-        type: string
+        type: SelectedMap
         key: area
       - name: NetMask
         type: string
         key: netmask
+      # os-frr 1.x only; 2.0 moved ranges and prefix lists to the area.
       - name: AreaRange
         type: string
         key: arearange
+        omitEmpty: true
       - name: LinkedPrefixListIn
         type: SelectedMap
         key: linkedPrefixlistIn
+        omitEmpty: true
       - name: LinkedPrefixListOut
         type: SelectedMap
         key: linkedPrefixlistOut
+        omitEmpty: true
 
   - name: OSPFPrefixList
     filename: ospf_prefixlist
@@ -552,13 +575,45 @@ resources:
         type: string
         key: id
       - name: PrefixList
-        type: SelectedMap
+        type: SelectedMapList
         key: match2
       - name: Set
         type: string
         key: set
 
   # OSPFv3 child resources (URL space: /quagga/ospf6settings/; monad: ospf6)
+
+  # OSPFv3 areas: os-frr 2.0+ (OPNsense 26.7)
+  - name: OSPF6Area
+    filename: ospf6_area
+    monad: area
+    endpoints:
+      add: "/quagga/ospf6settings/add_area"
+      get: "/quagga/ospf6settings/get_area"
+      update: "/quagga/ospf6settings/set_area"
+      delete: "/quagga/ospf6settings/del_area"
+    attrs:
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: AreaID
+        type: string
+        key: id
+      - name: Type
+        type: SelectedMap
+        key: type
+      # os-frr 2.0+ (OPNsense 26.7) only; 1.x keeps these on the network.
+      - name: Ranges
+        type: SelectedMapList
+        key: ranges
+      - name: LinkedPrefixListIn
+        type: SelectedMap
+        key: linkedPrefixlistIn
+        omitEmpty: true
+      - name: LinkedPrefixListOut
+        type: SelectedMap
+        key: linkedPrefixlistOut
+        omitEmpty: true
 
   - name: OSPF6Interface
     filename: ospf6_interface
@@ -575,12 +630,14 @@ resources:
       - name: InterfaceName
         type: SelectedMap
         key: interfacename
+      # os-frr 2.0+ (OPNsense 26.7): UUID of an area. os-frr 1.x: the area ID itself, e.g. "0.0.0.0".
       - name: Area
-        type: string
+        type: SelectedMap
         key: area
       - name: Passive
         type: string
         key: passive
+        omitEmpty: true
       - name: Cost
         type: string
         key: cost
@@ -712,7 +769,7 @@ resources:
         type: string
         key: id
       - name: PrefixList
-        type: SelectedMap
+        type: SelectedMapList
         key: match2
       - name: Set
         type: string
@@ -773,6 +830,11 @@ rpc:
         - name: FWRules
           type: string
           key: fwrules
+        # os-frr 2.0+ (OPNsense 26.7) only
+        - name: ManualConfig
+          type: string
+          key: manual_config
+          omitEmpty: true
       GeneralGetResult:
         - name: General
           type: QuaggaGeneral
