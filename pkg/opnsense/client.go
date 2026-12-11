@@ -6,8 +6,10 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/auth"
 	"github.com/browningluke/opnsense-go/pkg/bind"
+	"github.com/browningluke/opnsense-go/pkg/captiveportal"
 	"github.com/browningluke/opnsense-go/pkg/core"
 	"github.com/browningluke/opnsense-go/pkg/cron"
+	"github.com/browningluke/opnsense-go/pkg/dhcrelay"
 	"github.com/browningluke/opnsense-go/pkg/diagnostics"
 	"github.com/browningluke/opnsense-go/pkg/dnsmasq"
 	"github.com/browningluke/opnsense-go/pkg/dyndns"
@@ -15,11 +17,14 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/interfaces"
 	"github.com/browningluke/opnsense-go/pkg/ipsec"
 	"github.com/browningluke/opnsense-go/pkg/kea"
+	"github.com/browningluke/opnsense-go/pkg/mdnsrepeater"
 	"github.com/browningluke/opnsense-go/pkg/monit"
 	"github.com/browningluke/opnsense-go/pkg/openvpn"
 	"github.com/browningluke/opnsense-go/pkg/quagga"
 	"github.com/browningluke/opnsense-go/pkg/routes"
+	"github.com/browningluke/opnsense-go/pkg/routing"
 	"github.com/browningluke/opnsense-go/pkg/syslog"
+	"github.com/browningluke/opnsense-go/pkg/trafficshaper"
 	"github.com/browningluke/opnsense-go/pkg/trust"
 	"github.com/browningluke/opnsense-go/pkg/unbound"
 	"github.com/browningluke/opnsense-go/pkg/wireguard"
@@ -29,8 +34,10 @@ import (
 type Client interface {
 	Auth() *auth.Controller
 	Bind() *bind.Controller
+	Captiveportal() *captiveportal.Controller
 	Core() *core.Controller
 	Cron() *cron.Controller
+	Dhcrelay() *dhcrelay.Controller
 	Diagnostics() *diagnostics.Controller
 	Dnsmasq() *dnsmasq.Controller
 	Dyndns() *dyndns.Controller
@@ -38,11 +45,14 @@ type Client interface {
 	Interfaces() *interfaces.Controller
 	Ipsec() *ipsec.Controller
 	Kea() *kea.Controller
+	Mdnsrepeater() *mdnsrepeater.Controller
 	Monit() *monit.Controller
 	Openvpn() *openvpn.Controller
 	Quagga() *quagga.Controller
 	Routes() *routes.Controller
+	Routing() *routing.Controller
 	Syslog() *syslog.Controller
+	Trafficshaper() *trafficshaper.Controller
 	Trust() *trust.Controller
 	Unbound() *unbound.Controller
 	Wireguard() *wireguard.Controller
@@ -65,12 +75,20 @@ func (c *client) Bind() *bind.Controller {
 	return &bind.Controller{Api: c.a}
 }
 
+func (c *client) Captiveportal() *captiveportal.Controller {
+	return &captiveportal.Controller{Api: c.a}
+}
+
 func (c *client) Core() *core.Controller {
 	return &core.Controller{Api: c.a}
 }
 
 func (c *client) Cron() *cron.Controller {
 	return &cron.Controller{Api: c.a}
+}
+
+func (c *client) Dhcrelay() *dhcrelay.Controller {
+	return &dhcrelay.Controller{Api: c.a}
 }
 
 func (c *client) Diagnostics() *diagnostics.Controller {
@@ -101,6 +119,10 @@ func (c *client) Kea() *kea.Controller {
 	return &kea.Controller{Api: c.a}
 }
 
+func (c *client) Mdnsrepeater() *mdnsrepeater.Controller {
+	return &mdnsrepeater.Controller{Api: c.a}
+}
+
 func (c *client) Monit() *monit.Controller {
 	return &monit.Controller{Api: c.a}
 }
@@ -117,8 +139,16 @@ func (c *client) Routes() *routes.Controller {
 	return &routes.Controller{Api: c.a}
 }
 
+func (c *client) Routing() *routing.Controller {
+	return &routing.Controller{Api: c.a}
+}
+
 func (c *client) Syslog() *syslog.Controller {
 	return &syslog.Controller{Api: c.a}
+}
+
+func (c *client) Trafficshaper() *trafficshaper.Controller {
+	return &trafficshaper.Controller{Api: c.a}
 }
 
 func (c *client) Trust() *trust.Controller {

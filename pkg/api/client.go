@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"strings"
@@ -21,9 +22,14 @@ import (
 )
 
 const (
-	clientMaxBackoff = 30
-	clientMinBackoff = 1
+	clientMaxBackoff = 30 * time.Second
+	clientMinBackoff = 1 * time.Second
 	clientMaxRetries = 4
+
+	// Per-attempt limit. Without one, a request to a firewall that stops
+	// answering waits forever. Reconfigure calls can take tens of seconds,
+	// so keep this generous.
+	clientRequestTimeout = 180 * time.Second
 )
 
 var clientMutexKey = "OPNSENSE"
@@ -43,6 +49,11 @@ type Options struct {
 	MaxBackoff int64
 	MinBackoff int64
 	MaxRetries int64
+
+	// RequestTimeout is the per-attempt timeout in seconds (default 180).
+	// A request that times out is not retried: OPNsense may already have
+	// applied it, and repeating an add would create a duplicate.
+	RequestTimeout int64
 
 	Logger *log.Logger
 }
@@ -79,7 +90,24 @@ func NewClient(options Options) *Client {
 		client.client.RetryMax = int(options.MaxRetries)
 	}
 
+	client.client.HTTPClient.Timeout = clientRequestTimeout
+	if options.RequestTimeout != 0 {
+		client.client.HTTPClient.Timeout = time.Duration(options.RequestTimeout) * time.Second
+	}
+	client.client.CheckRetry = noRetryOnTimeout
+
 	return client
+}
+
+// noRetryOnTimeout keeps retryablehttp's default policy (retry connection
+// errors, 429 and 5xx) but gives up when an attempt timed out, because the
+// firewall may have processed it.
+func noRetryOnTimeout(ctx context.Context, resp *http.Response, err error) (bool, error) {
+	var netErr net.Error
+	if err != nil && errors.As(err, &netErr) && netErr.Timeout() {
+		return false, err
+	}
+	return retryablehttp.DefaultRetryPolicy(ctx, resp, err)
 }
 
 // Requests
@@ -165,8 +193,9 @@ func (c *Client) ReconfigureService(ctx context.Context, endpoint string) error 
 
 	// Send reconfigure request to OPNsense
 	respJson := &struct {
-		Status string `json:"status,omitempty"`
-		Result string `json:"result,omitempty"`
+		Status    string `json:"status,omitempty"`
+		Result    string `json:"result,omitempty"`
+		StatusMsg string `json:"status_msg,omitempty"`
 	}{}
 	err := c.doRequest(ctx, "POST", endpoint, nil, respJson)
 	if err != nil {
@@ -188,8 +217,74 @@ func (c *Client) ReconfigureService(ctx context.Context, endpoint string) error 
 		strings.TrimSpace(status),
 	)
 	if status != "ok" {
+		if stopFailedOnDisabledService(respJson.StatusMsg) {
+			// The configuration was saved and the service is meant to be
+			// stopped; see stopFailedOnDisabledService.
+			return nil
+		}
+		if respJson.StatusMsg != "" {
+			return fmt.Errorf("reconfigure failed. status: %s: %s", status, respJson.StatusMsg)
+		}
 		return fmt.Errorf("reconfigure failed. status: %s", status)
 	}
 
+	if base, ok := ensureRunningAfterReconfigure[endpoint]; ok {
+		return c.ensureRunning(ctx, base)
+	}
 	return nil
+}
+
+// ensureRunningAfterReconfigure maps reconfigure endpoints to the service base
+// whose status is checked afterwards. Unbound's reconfigure returns "ok" once its
+// stop and start commands return, and a cycle that follows another closely can
+// leave the daemon stopped (browningluke/terraform-provider-opnsense#163).
+var ensureRunningAfterReconfigure = map[string]string{
+	"/unbound/service/reconfigure": "/unbound/service",
+}
+
+// Polling for a stopped service; variables so tests can shorten them.
+var (
+	serviceStatusPolls        = 10
+	serviceStatusPollInterval = time.Second
+)
+
+// ensureRunning waits until the service at base is no longer "stopped" ("running",
+// or "disabled" when it is switched off), starting it once if it stays stopped.
+func (c *Client) ensureRunning(ctx context.Context, base string) error {
+	status := ""
+	for attempt := 0; attempt < 2; attempt++ {
+		if attempt == 1 {
+			if err := c.doRequest(ctx, "POST", base+"/start", nil, &struct{}{}); err != nil {
+				return fmt.Errorf("%s stopped after reconfigure, and start failed: %w", base, err)
+			}
+		}
+		for i := 0; i < serviceStatusPolls; i++ {
+			resp := &struct {
+				Status string `json:"status"`
+			}{}
+			if err := c.doRequest(ctx, "GET", base+"/status", nil, resp); err != nil {
+				return err
+			}
+			if status = resp.Status; status != "stopped" {
+				return nil
+			}
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(serviceStatusPollInterval):
+			}
+		}
+	}
+	return fmt.Errorf("%s is still %s after reconfigure and a start", base, status)
+}
+
+// stopFailedOnDisabledService reports whether a failed reconfigure only
+// failed to stop the service. Since OPNsense 26.7.6 (core bed9f788f),
+// reconfigure returns status "failed" with `Service "x" failed to stop.` when
+// the service is disabled and its stop command errors, which happens when it
+// was not running (e.g. IPsec before it is enabled). When the service is
+// enabled, the start/reload result replaces the stop result, so this message
+// only appears for a disabled service that is, correctly, not running.
+func stopFailedOnDisabledService(msg string) bool {
+	return strings.HasSuffix(strings.TrimSpace(msg), "failed to stop.")
 }
