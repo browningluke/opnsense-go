@@ -87,6 +87,10 @@ resources:
       - name: TCPFlagsOutOf
         type: SelectedMapList
         key: tcpflags2
+      - name: TCPFlagsAny
+        type: string
+        key: tcpflags_any
+        omitEmpty: true # 26.7+
       - name: Schedule
         type: SelectedMap
         key: sched

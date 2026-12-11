@@ -44,6 +44,7 @@ type Filter struct {
 	Log                      string              `json:"log"`
 	TCPFlags                 api.SelectedMapList `json:"tcpflags1"`
 	TCPFlagsOutOf            api.SelectedMapList `json:"tcpflags2"`
+	TCPFlagsAny              string              `json:"tcpflags_any,omitempty"`
 	Schedule                 api.SelectedMap     `json:"sched"`
 	StateType                api.SelectedMap     `json:"statetype"`
 	StatePolicy              api.SelectedMap     `json:"state-policy"`
