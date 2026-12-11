@@ -59,7 +59,7 @@ jobs:
               "ipsec":    ["ipsec"],
               "firewall": ["firewall"],
               "other":    ["api", "auth", "bind", "captiveportal", "core", "cron", "dhcrelay", "diagnostics",
-                           "dyndns", "interfaces", "kea", "mdnsrepeater", "monit", "openvpn",
+                           "dyndns", "haproxy", "interfaces", "kea", "mdnsrepeater", "monit", "openvpn",
                            "quagga", "routes", "routing", "syslog", "trafficshaper", "trust", "unbound",
                            "wireguard"],
           }
