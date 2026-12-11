@@ -228,7 +228,54 @@ func (c *Client) ReconfigureService(ctx context.Context, endpoint string) error 
 		return fmt.Errorf("reconfigure failed. status: %s", status)
 	}
 
+	if base, ok := ensureRunningAfterReconfigure[endpoint]; ok {
+		return c.ensureRunning(ctx, base)
+	}
 	return nil
+}
+
+// ensureRunningAfterReconfigure maps reconfigure endpoints to the service base
+// whose status is checked afterwards. Unbound's reconfigure returns "ok" once its
+// stop and start commands return, and a cycle that follows another closely can
+// leave the daemon stopped (browningluke/terraform-provider-opnsense#163).
+var ensureRunningAfterReconfigure = map[string]string{
+	"/unbound/service/reconfigure": "/unbound/service",
+}
+
+// Polling for a stopped service; variables so tests can shorten them.
+var (
+	serviceStatusPolls        = 10
+	serviceStatusPollInterval = time.Second
+)
+
+// ensureRunning waits until the service at base is no longer "stopped" ("running",
+// or "disabled" when it is switched off), starting it once if it stays stopped.
+func (c *Client) ensureRunning(ctx context.Context, base string) error {
+	status := ""
+	for attempt := 0; attempt < 2; attempt++ {
+		if attempt == 1 {
+			if err := c.doRequest(ctx, "POST", base+"/start", nil, &struct{}{}); err != nil {
+				return fmt.Errorf("%s stopped after reconfigure, and start failed: %w", base, err)
+			}
+		}
+		for i := 0; i < serviceStatusPolls; i++ {
+			resp := &struct {
+				Status string `json:"status"`
+			}{}
+			if err := c.doRequest(ctx, "GET", base+"/status", nil, resp); err != nil {
+				return err
+			}
+			if status = resp.Status; status != "stopped" {
+				return nil
+			}
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(serviceStatusPollInterval):
+			}
+		}
+	}
+	return fmt.Errorf("%s is still %s after reconfigure and a start", base, status)
 }
 
 // stopFailedOnDisabledService reports whether a failed reconfigure only
