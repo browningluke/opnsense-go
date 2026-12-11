@@ -64,6 +64,11 @@ Edit `schema/<service>.yml`, then run `make all`. The `generate.go` in every ser
 2. Create `pkg/<service>/generate.go` with the `//go:generate` directive (copy from any existing service).
 3. Run `make all`.
 
+CI runs the integration suite as parallel shards — one runner + one OPNsense VM per shard, defined in the `SHARDS` map in the `plan` job of `.github/workflows/go-test-reusable.yml`. **If you add a new `pkg/<service>` package, you must assign it to a shard there** (usually the `other` bucket; give it a dedicated shard if its suite runs long). The `plan` job fails the build if a service package is unassigned.
+
+### Plugin-backed services
+CI boots the stock image, where plugins can't be installed (OPNsense requires an up-to-date core first), so plugin endpoints return 404 there. New plugin packages should name the plugin in their schema file and skip their integration tests on a 404; `mdnsrepeater` (`os-mdns-repeater`) is the reference. The provider's CI image has the plugins installed and covers them end to end. Older plugin packages (`bind`, `quagga`, `dyndns`) predate this and have no integration tests.
+
 ### Schema YAML structure
 - `resources` block → CRUD resources. Each resource becomes `Add<Name>`, `Get<Name>`, `Update<Name>`, `Delete<Name>` methods.
   - `readOnly: true` — omits Add/Update/Delete.
@@ -86,6 +91,20 @@ When constructing a resource, assign the key directly: `Type: api.SelectedMap("h
 
 ### Monad wrapping
 OPNsense's API wraps request/response bodies in a top-level key (the "monad"). The schema `monad` field sets this key. `api.Add`/`api.Update` wrap outgoing structs; `api.Get` unwraps incoming responses automatically.
+
+### Renamed API fields (dual-key compatibility)
+When an OPNsense release renames a model field (e.g. 26.1.10 replaced the route model's `disabled` with `enabled`, opnsense/core#10027), do NOT swap the schema attribute — keep **both** attributes in the schema, one per JSON key:
+
+```yaml
+- name: Enabled     # new key (26.1.10+)
+  type: string
+  key: enabled
+- name: Disabled    # old key (pre-26.1.10)
+  type: string
+  key: disabled
+```
+
+OPNsense ignores unknown model fields, so a consumer that sets both fields on writes works on either side of the rename, and on reads exactly one field is populated — the consumer uses the new field and falls back to the old one when it is empty. No version detection needed. `pkg/routes` `Route.Enabled`/`Route.Disabled` is the reference example.
 
 ## Keeping AGENTS.md Up-to-Date
 

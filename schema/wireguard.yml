@@ -51,6 +51,13 @@ resources:
       - name: Peers
         type: SelectedMapList
         key: peers
+      - name: CarpDependOn
+        type: SelectedMap
+        key: carp_depend_on
+      - name: Debug
+        type: string
+        key: debug
+        omitEmpty: true
 
   - name: Client
     filename: client
@@ -85,6 +92,9 @@ resources:
       - name: KeepAlive
         type: string
         key: keepalive
+      - name: Servers
+        type: SelectedMapList
+        key: servers
 
 rpc:
   - name: General

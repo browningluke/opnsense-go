@@ -36,10 +36,25 @@ func TestSelectedMapList_UnmarshalJSON(t *testing.T) {
 			wantErr:  false,
 		},
 		{
+			name:     "array form uses the index as key",
+			input:    `[{"value": "root", "selected": 1}, {"value": "other", "selected": 0}]`,
+			expected: SelectedMapList{"0"},
+			wantErr:  false,
+		},
+		{
 			name: "all selected false",
 			input: `{
 				"K1": {"selected": false, "value": "value1"},
 				"K2": {"selected": 0, "value": "value2"}
+			}`,
+			expected: SelectedMapList{},
+			wantErr:  false,
+		},
+		{
+			name: "selected blank placeholder is dropped",
+			input: `{
+				"": {"selected": 1, "value": ""},
+				"K1": {"selected": 0, "value": "value1"}
 			}`,
 			expected: SelectedMapList{},
 			wantErr:  false,

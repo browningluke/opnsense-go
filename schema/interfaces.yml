@@ -28,6 +28,237 @@ resources:
         type: string
         key: vlanif
 
+  - name: Loopback
+    filename: loopback
+    monad: loopback
+    endpoints:
+      add: "/interfaces/loopback_settings/addItem"
+      get: "/interfaces/loopback_settings/getItem"
+      update: "/interfaces/loopback_settings/setItem"
+      delete: "/interfaces/loopback_settings/delItem"
+      reconfigure: "/interfaces/loopback_settings/reconfigure"
+    attrs:
+      - name: DeviceId
+        type: string
+        key: deviceId
+        omitEmpty: true
+      - name: Description
+        type: string
+        key: description
+
+  - name: Gif
+    filename: gif
+    monad: gif
+    endpoints:
+      add: "/interfaces/gif_settings/addItem"
+      get: "/interfaces/gif_settings/getItem"
+      update: "/interfaces/gif_settings/setItem"
+      delete: "/interfaces/gif_settings/delItem"
+      reconfigure: "/interfaces/gif_settings/reconfigure"
+    attrs:
+      - name: LocalAddress
+        type: string
+        key: local-addr
+      - name: ParentInterface
+        type: string
+        key: if
+        omitEmpty: true
+      - name: Device
+        type: string
+        key: gifif
+        omitEmpty: true
+      - name: RemoteAddress
+        type: string
+        key: remote-addr
+      - name: TunnelLocalAddress
+        type: string
+        key: tunnel-local-addr
+      - name: TunnelRemoteAddress
+        type: string
+        key: tunnel-remote-addr
+      - name: TunnelRemoteNet
+        type: string
+        key: tunnel-remote-net
+      - name: Description
+        type: string
+        key: descr
+      - name: Link1
+        type: string
+        key: link1
+      - name: Link2
+        type: string
+        key: link2
+      - name: NoClamp
+        type: string
+        key: noclamp
+        omitEmpty: true # 26.7+
+
+  - name: Gre
+    filename: gre
+    monad: gre
+    endpoints:
+      add: "/interfaces/gre_settings/addItem"
+      get: "/interfaces/gre_settings/getItem"
+      update: "/interfaces/gre_settings/setItem"
+      delete: "/interfaces/gre_settings/delItem"
+      reconfigure: "/interfaces/gre_settings/reconfigure"
+    attrs:
+      - name: LocalAddress
+        type: string
+        key: local-addr
+      - name: ParentInterface
+        type: string
+        key: if
+        omitEmpty: true
+      - name: Device
+        type: string
+        key: greif
+        omitEmpty: true
+      - name: RemoteAddress
+        type: string
+        key: remote-addr
+      - name: TunnelLocalAddress
+        type: string
+        key: tunnel-local-addr
+      - name: TunnelRemoteAddress
+        type: string
+        key: tunnel-remote-addr
+      - name: TunnelRemoteNet
+        type: string
+        key: tunnel-remote-net
+      - name: Description
+        type: string
+        key: descr
+
+  - name: Vxlan
+    filename: vxlan
+    monad: vxlan
+    getAll: true
+    endpoints:
+      add: "/interfaces/vxlan_settings/addItem"
+      get: "/interfaces/vxlan_settings/getItem"
+      update: "/interfaces/vxlan_settings/setItem"
+      delete: "/interfaces/vxlan_settings/delItem"
+      reconfigure: "/interfaces/vxlan_settings/reconfigure"
+    attrs:
+      - name: DeviceId
+        type: string
+        key: deviceId
+        omitEmpty: true
+      - name: VxlanId
+        type: string
+        key: vxlanid
+      - name: Local
+        type: string
+        key: vxlanlocal
+      - name: LocalPort
+        type: string
+        key: vxlanlocalport
+      - name: Remote
+        type: string
+        key: vxlanremote
+      - name: RemotePort
+        type: string
+        key: vxlanremoteport
+      - name: Group
+        type: string
+        key: vxlangroup
+      - name: Device
+        type: SelectedMap
+        key: vxlandev
+
+  - name: Neighbor
+    filename: neighbor
+    monad: neighbor
+    endpoints:
+      add: "/interfaces/neighbor_settings/addItem"
+      get: "/interfaces/neighbor_settings/getItem"
+      update: "/interfaces/neighbor_settings/setItem"
+      delete: "/interfaces/neighbor_settings/delItem"
+      reconfigure: "/interfaces/neighbor_settings/reconfigure"
+    attrs:
+      - name: MacAddress
+        type: string
+        key: etheraddr
+      - name: IpAddress
+        type: string
+        key: ipaddress
+      - name: Description
+        type: string
+        key: descr
+      - name: Origin
+        type: string
+        key: origin
+        omitEmpty: true
+
+  - name: Bridge
+    filename: bridge
+    monad: bridge
+    endpoints:
+      add: "/interfaces/bridge_settings/addItem"
+      get: "/interfaces/bridge_settings/getItem"
+      update: "/interfaces/bridge_settings/setItem"
+      delete: "/interfaces/bridge_settings/delItem"
+      reconfigure: "/interfaces/bridge_settings/reconfigure"
+    attrs:
+      - name: Device
+        type: string
+        key: bridgeif
+      - name: Members
+        type: SelectedMapList
+        key: members
+      - name: LinkLocal
+        type: string
+        key: linklocal
+      - name: EnableStp
+        type: string
+        key: enablestp
+      - name: StpProto
+        type: SelectedMap
+        key: proto
+      - name: StpInterfaces
+        type: SelectedMapList
+        key: stp
+      - name: MaxAge
+        type: string
+        key: maxage
+      - name: ForwardDelay
+        type: string
+        key: fwdelay
+      - name: HoldCount
+        type: string
+        key: holdcnt
+      - name: MaxAddresses
+        type: string
+        key: maxaddr
+      - name: AddressTimeout
+        type: string
+        key: timeout
+      - name: SpanInterface
+        type: SelectedMap
+        key: span
+      - name: EdgePorts
+        type: SelectedMapList
+        key: edge
+      - name: AutoEdgePorts
+        type: SelectedMapList
+        key: autoedge
+      - name: PtpPorts
+        type: SelectedMapList
+        key: ptp
+      - name: AutoPtpPorts
+        type: SelectedMapList
+        key: autoptp
+      - name: StaticPorts
+        type: SelectedMapList
+        key: static
+      - name: PrivatePorts
+        type: SelectedMapList
+        key: private
+      - name: Description
+        type: string
+        key: descr
+
   - name: Vip
     filename: vip
     monad: vip
@@ -88,6 +319,87 @@ resources:
       - name: Description
         type: string
         key: descr
+
+  # Core interface assignments (Interfaces > Assignments). MVC/API since OPNsense 26.7
+  # (settings fields completed in 26.7.6/26.7.7). Items are keyed by interface
+  # identifier (e.g. "opt3"), not a UUID: addItem returns the new identifier in
+  # the "uuid" field. Changes are staged until reconfigure is called.
+  # Model: OPNsense/Interfaces/NetworkInterface.xml
+  # Note: "Assign" above targets the third-party assign_settings controller.
+  - name: Assignment
+    filename: assignment
+    monad: interface
+    endpoints:
+      add: "/interfaces/assignment/addItem"
+      get: "/interfaces/assignment/getItem"
+      update: "/interfaces/assignment/setItem"
+      delete: "/interfaces/assignment/delItem"
+      reconfigure: "/interfaces/assignment/reconfigure"
+    attrs:
+      - name: Identifier
+        type: string
+        key: identifier
+        omitEmpty: true
+      - name: Description
+        type: string
+        key: descr
+      - name: Device
+        type: SelectedMap
+        key: if
+      - name: Enable
+        type: string
+        key: enable
+      - name: Lock
+        type: string
+        key: lock
+      - name: BlockPrivate
+        type: string
+        key: blockpriv
+      - name: BlockBogons
+        type: string
+        key: blockbogons
+      - name: SpoofMac
+        type: string
+        key: spoofmac
+      - name: Promiscuous
+        type: string
+        key: promisc
+      - name: MTU
+        type: string
+        key: mtu
+      - name: MSS
+        type: string
+        key: mss
+      - name: GatewayInterface
+        type: string
+        key: gateway_interface
+      - name: IPv4Type
+        type: SelectedMap
+        key: type4
+      - name: IPv6Type
+        type: SelectedMap
+        key: type6
+      - name: IPv4Address
+        type: string
+        key: ipaddr
+      - name: IPv6Address
+        type: string
+        key: ipaddrv6
+      - name: Gateway
+        type: SelectedMap
+        key: gateway
+      - name: GatewayV6
+        type: SelectedMap
+        key: gatewayv6
+      - name: DhcpHostname
+        type: string
+        key: dhcphostname
+      - name: Track6Interface
+        type: SelectedMap
+        key: track6-interface
+      - name: Track6PrefixId
+        type: string
+        key: track6-prefix-id
 
 rpc:
   - name: "Overview"

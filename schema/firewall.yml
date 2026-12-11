@@ -87,6 +87,10 @@ resources:
       - name: TCPFlagsOutOf
         type: SelectedMapList
         key: tcpflags2
+      - name: TCPFlagsAny
+        type: string
+        key: tcpflags_any
+        omitEmpty: true # 26.7+
       - name: Schedule
         type: SelectedMap
         key: sched
@@ -162,7 +166,32 @@ resources:
       - name: MatchLocalTag
         type: string
         key: tagged
-
+  - name: Group
+    filename: group
+    monad: group
+    endpoints:
+      add: "/firewall/group/addItem"
+      get: "/firewall/group/getItem"
+      update: "/firewall/group/setItem"
+      delete: "/firewall/group/delItem"
+      search: "/firewall/group/searchItem"
+      reconfigure: "/firewall/group/reconfigure"
+    attrs:
+      - name: Name
+        type: string
+        key: ifname
+      - name: Members
+        type: SelectedMapList
+        key: members
+      - name: Sequence
+        type: string
+        key: sequence
+      - name: NoGroup
+        type: string
+        key: nogroup
+      - name: Description
+        type: string
+        key: descr
   - name: NAT
     filename: nat
     monad: rule
@@ -215,6 +244,9 @@ resources:
       - name: TargetPort
         type: string
         key: target_port
+      - name: StaticPort
+        type: string
+        key: staticnatport
       - name: Log
         type: string
         key: log
@@ -338,3 +370,41 @@ resources:
       - name: Color
         type: string
         key: color
+
+  - name: NPT
+    filename: npt
+    monad: rule
+    endpoints:
+      add: "/firewall/npt/add_rule"
+      get: "/firewall/npt/get_rule"
+      update: "/firewall/npt/set_rule"
+      delete: "/firewall/npt/del_rule"
+      reconfigure: "/firewall/npt/apply"
+    attrs:
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: Log
+        type: string
+        key: log
+      - name: Sequence
+        type: string
+        key: sequence
+      - name: Interface
+        type: SelectedMap
+        key: interface
+      - name: SourceNet
+        type: string
+        key: source_net
+      - name: DestinationNet
+        type: string
+        key: destination_net
+      - name: TrackInterface
+        type: SelectedMap
+        key: trackif
+      - name: Categories
+        type: SelectedMapList
+        key: categories
+      - name: Description
+        type: string
+        key: description
