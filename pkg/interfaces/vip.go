@@ -25,6 +25,7 @@ type Vip struct {
 	Network     string          `json:"network"`
 	Description string          `json:"descr"`
 	Gateway     string          `json:"gateway"`
+	NoBind      string          `json:"nobind,omitempty"`
 }
 
 // CRUD operations
