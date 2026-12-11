@@ -1,13 +1,18 @@
 package interfaces
 
 import (
+	"fmt"
 	"os"
 	"testing"
 )
 
-func requireIntegration(t *testing.T) {
-	t.Helper()
+// Integration tests in this package require a live OPNsense instance. Skip
+// cleanly when the required env vars are unset so `go test ./...` doesn't
+// fail with cryptic network errors on a developer's first checkout.
+func TestMain(m *testing.M) {
 	if os.Getenv("OPNSENSE_URI") == "" || os.Getenv("OPNSENSE_API_KEY") == "" || os.Getenv("OPNSENSE_API_SECRET") == "" {
-		t.Skip("OPNSENSE_URI/OPNSENSE_API_KEY/OPNSENSE_API_SECRET not set; skipping integration test")
+		fmt.Fprintln(os.Stderr, "OPNSENSE_URI/OPNSENSE_API_KEY/OPNSENSE_API_SECRET not set; skipping integration tests in pkg/interfaces")
+		os.Exit(0)
 	}
+	os.Exit(m.Run())
 }

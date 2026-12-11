@@ -47,7 +47,7 @@ func TestLaggClient(t *testing.T) {
 				t.Errorf("decode request body: %v", err)
 			}
 			if _, ok := body["lagg"]; !ok {
-				t.Errorf("request body missing lagg monad: %s", body)
+				t.Errorf("request body missing lagg monad: %v", body)
 			}
 			_, _ = io.WriteString(w, `{"result":"saved","uuid":"abc"}`)
 		case "/api/interfaces/lagg_settings/getItem/abc":
@@ -85,7 +85,7 @@ func TestLaggClient(t *testing.T) {
 		t.Fatalf("UpdateLagg(): %v", err)
 	}
 	search, err := controller.SearchLagg(ctx, "-1")
-	if err != nil || search.Total != 1 || search.Rows[0].Id != id {
+	if err != nil || search.Total != 1 || len(search.Rows) != 1 || search.Rows[0].Id != id {
 		t.Fatalf("SearchLagg() = %+v, %v", search, err)
 	}
 	if err := controller.DeleteLagg(ctx, id); err != nil {
