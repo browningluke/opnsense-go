@@ -325,6 +325,10 @@ resources:
       - name: Gateway
         type: string
         key: gateway
+      - name: NoBind
+        type: string
+        key: nobind
+        omitEmpty: true
 
   - name: Assign
     filename: assign

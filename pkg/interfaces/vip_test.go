@@ -33,6 +33,7 @@ func TestVip(t *testing.T) {
 		Network:     "192.168.0.195/32",
 		Description: "Test VIP",
 		Gateway:     "",
+		NoBind:      "1",
 	}
 
 	// CREATE
@@ -61,6 +62,9 @@ func TestVip(t *testing.T) {
 	}
 	if got.Gateway != vip.Gateway {
 		t.Errorf("Gateway mismatch: got %s, want %s", got.Gateway, vip.Gateway)
+	}
+	if got.NoBind != vip.NoBind {
+		t.Errorf("NoBind mismatch: got %s, want %s", got.NoBind, vip.NoBind)
 	}
 
 	// UPDATE
