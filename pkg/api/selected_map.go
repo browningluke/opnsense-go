@@ -38,6 +38,12 @@ func (s *SelectedMap) UnmarshalJSON(data []byte) error {
 			Selected any    `json:"selected"`
 		}
 		listErr := json.Unmarshal(data, &listValues)
+		// A field that is a plain TextField on older versions (os-frr 1.x OSPF network area) comes back as a string.
+		var str string
+		if json.Unmarshal(data, &str) == nil {
+			*s = SelectedMap(str)
+			return nil
+		}
 		if listErr == nil {
 			for idx, v := range listValues {
 				if selectedBool, ok := v.Selected.(bool); ok {
