@@ -151,3 +151,34 @@ func TestGatewayGroup(t *testing.T) {
 		t.Fatalf("update not applied: %+v", got)
 	}
 }
+
+// TestGatewaysSearch checks that the search rows carry the stored interface,
+// which get_gateway leaves empty for a gateway on a disabled interface.
+func TestGatewaysSearch(t *testing.T) {
+	c := newTestController()
+	ctx := context.Background()
+
+	id, err := c.AddGateway(ctx, testGateway("TF_TEST_GWSEARCH", "203.0.113.21"))
+	if err != nil {
+		t.Fatalf("AddGateway: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := c.DeleteGateway(ctx, id); err != nil {
+			t.Errorf("DeleteGateway: %v", err)
+		}
+	})
+
+	search, err := c.GatewaysSearch(ctx)
+	if err != nil {
+		t.Fatalf("GatewaysSearch: %v", err)
+	}
+	for _, row := range search.Rows {
+		if row.Uuid == id {
+			if row.Name != "TF_TEST_GWSEARCH" || row.Interface != "wan" {
+				t.Fatalf("unexpected row: %+v", row)
+			}
+			return
+		}
+	}
+	t.Fatalf("gateway %s not in the search rows", id)
+}
