@@ -250,6 +250,29 @@ resources:
       - name: Log
         type: string
         key: log
+      - name: NoSync
+        type: string
+        key: nosync
+        omitEmpty: true
+      - name: Categories
+        type: SelectedMapList
+        key: categories
+      - name: PoolOptions
+        type: SelectedMap
+        key: poolopts
+      - name: PoolOptionsSourceHashKey
+        type: string
+        key: poolopts_sourcehashkey
+      - name: EndpointIndependent
+        type: string
+        key: endpoint-independent
+        omitEmpty: true
+      - name: SetLocalTag
+        type: string
+        key: tag
+      - name: MatchLocalTag
+        type: string
+        key: tagged
       - name: Description
         type: string
         key: description
@@ -408,3 +431,48 @@ resources:
       - name: Description
         type: string
         key: description
+
+rpc:
+  # Source NAT mode (Firewall > NAT > Source NAT; model Firewall/Filter
+  # general.snat_mode, persisted to the legacy nat/outbound/mode node).
+  - name: "SourceNat"
+    filename: source_nat
+    customTypes:
+      SourceNatMonad:
+        - name: Filter
+          type: SourceNatFilter
+          key: filter
+      SourceNatFilter:
+        - name: General
+          type: SourceNatGeneral
+          key: general
+      SourceNatGeneral:
+        - name: SnatMode
+          type: SelectedMap
+          key: snat_mode
+      SourceNatResult:
+        - name: Result
+          type: string
+          key: result
+      SourceNatActionResult:
+        - name: Status
+          type: string
+          key: status
+    rpc_calls:
+      - name: "Get"
+        method: "GET"
+        endpoint: "/firewall/source_nat/get"
+        result_type: "SourceNatMonad"
+      - name: "Update"
+        method: "POST"
+        endpoint: "/firewall/source_nat/set"
+        params:
+          - name: "filter"
+            optional: false
+            bodyParameter: true
+            customType: "SourceNatFilter"
+        result_type: "SourceNatResult"
+      - name: "Apply"
+        method: "POST"
+        endpoint: "/firewall/source_nat/apply"
+        result_type: "SourceNatActionResult"
