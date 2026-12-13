@@ -318,6 +318,7 @@ rpc:
         - name: BelowNxDomain
           type: string
           key: belownxdomain
+          omitEmpty: true
         - name: AggressiveNSEC
           type: string
           key: aggressivensec

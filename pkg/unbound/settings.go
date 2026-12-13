@@ -25,7 +25,7 @@ type Advanced struct {
 	Prefetch                  string              `json:"prefetch"`
 	PrefetchKey               string              `json:"prefetchkey"`
 	DNSSECStripped            string              `json:"dnssecstripped"`
-	BelowNxDomain             string              `json:"belownxdomain"`
+	BelowNxDomain             string              `json:"belownxdomain,omitempty"`
 	AggressiveNSEC            string              `json:"aggressivensec"`
 	ServeExpired              string              `json:"serveexpired"`
 	ServeExpiredReplyTTL      string              `json:"serveexpiredreplyttl"`
