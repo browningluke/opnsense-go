@@ -22,13 +22,13 @@ var PrimaryDomainOpts = api.ReqOpts{
 type PrimaryDomain struct {
 	DomainName           string              `json:"domainname"`
 	Enabled              string              `json:"enabled"`
-	Type                 api.SelectedMap     `json:"type"`
+	Type                 api.SelectedMap     `json:"type,omitempty"`
 	AllowTransfer        api.SelectedMapList `json:"allowtransfer"`
 	AllowQuery           api.SelectedMapList `json:"allowquery"`
 	AllowRndcTransfer    string              `json:"allowrndctransfer"`
-	AllowRndcUpdate      string              `json:"allowrndcupdate"`
+	AllowRndcUpdate      string              `json:"allowrndcupdate,omitempty"`
 	AllowNotifySecondary api.SelectedMapList `json:"allownotifysecondary"`
-	Serial               string              `json:"serial"`
+	Serial               string              `json:"serial,omitempty"`
 	TimeToLive           string              `json:"ttl"`
 	Refresh              string              `json:"refresh"`
 	Retry                string              `json:"retry"`

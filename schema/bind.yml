@@ -40,6 +40,7 @@ resources:
       - name: Type
         type: SelectedMap
         key: type
+        omitEmpty: true
       - name: AllowTransfer
         type: SelectedMapList
         key: allowtransfer
@@ -52,12 +53,14 @@ resources:
       - name: AllowRndcUpdate
         type: string
         key: allowrndcupdate
+        omitEmpty: true
       - name: AllowNotifySecondary
         type: SelectedMapList
         key: allownotifysecondary
       - name: Serial
         type: string
         key: serial
+        omitEmpty: true
       - name: TimeToLive
         type: string
         key: ttl
