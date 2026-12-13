@@ -1,0 +1,80 @@
+---
+# os-node_exporter plugin (model OPNsense/NodeExporter, internal name "general"), /api/nodeexporter/*
+name: nodeexporter
+rpc:
+  - name: "General"
+    filename: general
+    customTypes:
+      GeneralMonad:
+        - name: General
+          type: General
+          key: general
+      General:
+        - name: Enabled
+          type: string
+          key: enabled
+        - name: ListenAddress
+          type: string
+          key: listenaddress
+        - name: ListenPort
+          type: string
+          key: listenport
+        - name: Cpu
+          type: string
+          key: cpu
+        - name: Exec
+          type: string
+          key: exec
+        - name: Filesystem
+          type: string
+          key: filesystem
+        - name: Loadavg
+          type: string
+          key: loadavg
+        - name: Meminfo
+          type: string
+          key: meminfo
+        - name: Netdev
+          type: string
+          key: netdev
+        - name: Time
+          type: string
+          key: time
+        - name: Devstat
+          type: string
+          key: devstat
+        - name: Interrupts
+          type: string
+          key: interrupts
+        - name: Ntp
+          type: string
+          key: ntp
+        - name: Zfs
+          type: string
+          key: zfs
+      GeneralResult:
+        - name: Result
+          type: string
+          key: result
+      GeneralActionResult:
+        - name: Status
+          type: string
+          key: status
+    rpc_calls:
+      - name: "Get"
+        method: "GET"
+        endpoint: "/nodeexporter/general/get"
+        result_type: "GeneralMonad"
+      - name: "Update"
+        method: "POST"
+        endpoint: "/nodeexporter/general/set"
+        params:
+          - name: "general"
+            optional: false
+            bodyParameter: true
+            customType: "General"
+        result_type: "GeneralResult"
+      - name: "Reconfigure"
+        method: "POST"
+        endpoint: "/nodeexporter/service/reconfigure"
+        result_type: "GeneralActionResult"
