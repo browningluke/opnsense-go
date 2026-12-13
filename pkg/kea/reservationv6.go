@@ -25,6 +25,9 @@ type ReservationV6 struct {
 	DUID         string                     `json:"duid"`
 	Hostname     string                     `json:"hostname"`
 	DomainSearch api.SelectedMapListOrdered `json:"domain_search"`
+	Prefix       string                     `json:"prefix"`
+	HwAddress    string                     `json:"hw_address"`
+	Option       api.SelectedMapList        `json:"option"`
 	Description  string                     `json:"description"`
 }
 
