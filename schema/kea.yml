@@ -530,6 +530,7 @@ rpc:
         - name: MacSources
           type: SelectedMapList
           key: mac_sources
+          omitEmpty: true
         - name: FWRules
           type: string
           key: fwrules
