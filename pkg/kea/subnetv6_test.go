@@ -30,7 +30,7 @@ func TestSubnetV6(t *testing.T) {
 		Interface:   api.SelectedMap("wan"),
 		OptionData: OptionDataV6{
 			DomainNameServers: api.SelectedMapList{"2001:4860:4860::8888"},
-			DomainSearch:      api.SelectedMapList{},
+			DomainSearch:      api.SelectedMapListOrdered{},
 		},
 		Description: "Test Kea DHCPv6 Subnet",
 	}

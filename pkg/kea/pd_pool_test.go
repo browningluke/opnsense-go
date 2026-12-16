@@ -31,7 +31,7 @@ func TestPDPool(t *testing.T) {
 		Interface:   api.SelectedMap("wan"),
 		OptionData: OptionDataV6{
 			DomainNameServers: api.SelectedMapList{},
-			DomainSearch:      api.SelectedMapList{},
+			DomainSearch:      api.SelectedMapListOrdered{},
 		},
 		Description: "Test subnet for PDPool",
 	}

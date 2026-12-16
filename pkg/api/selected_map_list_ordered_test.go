@@ -23,6 +23,7 @@ func TestSelectedMapListOrdered_UnmarshalJSON(t *testing.T) {
 			expected: SelectedMapListOrdered{"zebra", "alpha"},
 		},
 		{name: "empty map", input: `{}`, expected: SelectedMapListOrdered{}},
+		{name: "blank placeholder selected", input: `{"": {"selected": 1, "value": ""}}`, expected: SelectedMapListOrdered{}},
 		{name: "empty array fallback", input: `[]`, expected: SelectedMapListOrdered{}},
 	}
 	for _, tt := range tests {

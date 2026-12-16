@@ -31,7 +31,7 @@ func TestReservationV6(t *testing.T) {
 		Interface:   api.SelectedMap("wan"),
 		OptionData: OptionDataV6{
 			DomainNameServers: api.SelectedMapList{},
-			DomainSearch:      api.SelectedMapList{},
+			DomainSearch:      api.SelectedMapListOrdered{},
 		},
 		Description: "Test subnet for ReservationV6",
 	}
@@ -53,7 +53,7 @@ func TestReservationV6(t *testing.T) {
 		IpAddress:    "fd00:201::150",
 		DUID:         "00:03:00:01:aa:bb:cc:dd:ee:ff",
 		Hostname:     "test-host-v6",
-		DomainSearch: api.SelectedMapList{},
+		DomainSearch: api.SelectedMapListOrdered{},
 		Description:  "Test Kea DHCPv6 Reservation",
 	}
 

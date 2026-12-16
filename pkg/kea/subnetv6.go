@@ -20,8 +20,8 @@ var SubnetV6Opts = api.ReqOpts{
 // Data structs
 
 type OptionDataV6 struct {
-	DomainNameServers api.SelectedMapList `json:"dns_servers"`
-	DomainSearch      api.SelectedMapList `json:"domain_search"`
+	DomainNameServers api.SelectedMapList        `json:"dns_servers"`
+	DomainSearch      api.SelectedMapListOrdered `json:"domain_search"`
 }
 
 type SubnetV6 struct {
