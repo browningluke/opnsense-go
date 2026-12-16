@@ -121,7 +121,8 @@ func (s *SelectedMapListOrdered) UnmarshalJSON(data []byte) error {
 		if err := dec.Decode(&v); err != nil {
 			return err
 		}
-		if b, ok := v.Selected.(bool); (ok && b) || v.Selected == float64(1) {
+		// Skip the blank placeholder OPNsense marks selected when nothing is ("": {selected: 1}).
+		if b, ok := v.Selected.(bool); keyTok.(string) != "" && ((ok && b) || v.Selected == float64(1)) {
 			keys = append(keys, keyTok.(string))
 		}
 	}

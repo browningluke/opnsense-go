@@ -41,7 +41,7 @@ resources:
           type: SelectedMapList
           key: domain_name_servers
         - name: DomainSearch
-          type: SelectedMapList
+          type: SelectedMapListOrdered
           key: domain_search
         - name: Routers
           type: SelectedMapList
@@ -143,7 +143,7 @@ resources:
           type: SelectedMapList
           key: dns_servers
         - name: DomainSearch
-          type: SelectedMapList
+          type: SelectedMapListOrdered
           key: domain_search
   - name: ReservationV6
     filename: reservationv6
@@ -167,7 +167,7 @@ resources:
         type: string
         key: hostname
       - name: DomainSearch
-        type: SelectedMapList
+        type: SelectedMapListOrdered
         key: domain_search
       - name: Description
         type: string

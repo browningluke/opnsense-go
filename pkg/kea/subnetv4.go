@@ -20,15 +20,15 @@ var SubnetV4Opts = api.ReqOpts{
 // Data structs
 
 type OptionDataV4 struct {
-	DomainNameServers api.SelectedMapList `json:"domain_name_servers"`
-	DomainSearch      api.SelectedMapList `json:"domain_search"`
-	Routers           api.SelectedMapList `json:"routers"`
-	StaticRoutes      string              `json:"static_routes"`
-	DomainName        string              `json:"domain_name"`
-	NtpServers        api.SelectedMapList `json:"ntp_servers"`
-	TimeServers       api.SelectedMapList `json:"time_servers"`
-	TftpServerName    string              `json:"tftp_server_name"`
-	BootFileName      string              `json:"boot_file_name"`
+	DomainNameServers api.SelectedMapList        `json:"domain_name_servers"`
+	DomainSearch      api.SelectedMapListOrdered `json:"domain_search"`
+	Routers           api.SelectedMapList        `json:"routers"`
+	StaticRoutes      string                     `json:"static_routes"`
+	DomainName        string                     `json:"domain_name"`
+	NtpServers        api.SelectedMapList        `json:"ntp_servers"`
+	TimeServers       api.SelectedMapList        `json:"time_servers"`
+	TftpServerName    string                     `json:"tftp_server_name"`
+	BootFileName      string                     `json:"boot_file_name"`
 }
 
 type SubnetV4 struct {

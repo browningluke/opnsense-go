@@ -33,7 +33,7 @@ func TestReservationV4(t *testing.T) {
 			Routers:           api.SelectedMapList{"192.168.201.1"},
 			NtpServers:        api.SelectedMapList{},
 			TimeServers:       api.SelectedMapList{},
-			DomainSearch:      api.SelectedMapList{},
+			DomainSearch:      api.SelectedMapListOrdered{},
 		},
 		Description: "Test subnet for ReservationV4",
 	}

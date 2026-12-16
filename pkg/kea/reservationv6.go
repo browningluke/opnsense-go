@@ -20,12 +20,12 @@ var ReservationV6Opts = api.ReqOpts{
 // Data structs
 
 type ReservationV6 struct {
-	Subnet       api.SelectedMap     `json:"subnet"`
-	IpAddress    string              `json:"ip_address"`
-	DUID         string              `json:"duid"`
-	Hostname     string              `json:"hostname"`
-	DomainSearch api.SelectedMapList `json:"domain_search"`
-	Description  string              `json:"description"`
+	Subnet       api.SelectedMap            `json:"subnet"`
+	IpAddress    string                     `json:"ip_address"`
+	DUID         string                     `json:"duid"`
+	Hostname     string                     `json:"hostname"`
+	DomainSearch api.SelectedMapListOrdered `json:"domain_search"`
+	Description  string                     `json:"description"`
 }
 
 // CRUD operations
