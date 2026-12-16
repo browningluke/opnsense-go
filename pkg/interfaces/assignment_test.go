@@ -120,7 +120,12 @@ func versionBelow(v string, want ...int) bool {
 	for i, w := range want {
 		n := 0
 		if i < len(parts) {
-			n, _ = strconv.Atoi(parts[i])
+			// Hotfix releases append a suffix to the last part ("26.7.11p1"): parse the leading digits.
+			digits := parts[i]
+			if j := strings.IndexFunc(digits, func(r rune) bool { return r < '0' || r > '9' }); j >= 0 {
+				digits = digits[:j]
+			}
+			n, _ = strconv.Atoi(digits)
 		}
 		if n != w {
 			return n < w
@@ -130,7 +135,7 @@ func versionBelow(v string, want ...int) bool {
 }
 
 func TestVersionBelow(t *testing.T) {
-	for v, below := range map[string]bool{"26.7": true, "26.7.6": true, "26.7.7": false, "26.7.9": false, "26.1.11": true, "27.1": false, "26.7.7_1": false} {
+	for v, below := range map[string]bool{"26.7": true, "26.7.6": true, "26.7.7": false, "26.7.9": false, "26.1.11": true, "27.1": false, "26.7.7_1": false, "26.7.11p1": false, "26.7.6p2": true} {
 		if got := versionBelow(v, 26, 7, 7); got != below {
 			t.Errorf("versionBelow(%q, 26.7.7) = %v, want %v", v, got, below)
 		}
