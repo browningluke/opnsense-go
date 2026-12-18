@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
+
 	"github.com/browningluke/opnsense-go/pkg/errs"
 )
 
@@ -87,6 +89,12 @@ func Get[K any](c *Client, ctx context.Context, opts ReqOpts, resource *K, id st
 	}
 	if err := json.Unmarshal(wrapped, resource); err != nil {
 		return nil, err
+	}
+	// Some controllers pad the reply for an unknown UUID with keys outside
+	// the model (auth/user/get answers {"user":{"otp_uri":""}}), so nothing
+	// of the resource is set.
+	if reflect.ValueOf(resource).Elem().IsZero() {
+		return nil, errs.ErrNotFound
 	}
 
 	return resource, nil

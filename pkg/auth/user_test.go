@@ -2,10 +2,12 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"os"
 	"testing"
 
 	"github.com/browningluke/opnsense-go/pkg/api"
+	"github.com/browningluke/opnsense-go/pkg/errs"
 )
 
 func TestUser(t *testing.T) {
@@ -78,4 +80,22 @@ func TestUser(t *testing.T) {
 		t.Fatalf("Failed to delete user: %v", err)
 	}
 	t.Logf("Deleted user with key: %s", key)
+}
+
+// OPNsense answers a missing user with {"user":{"otp_uri":""}}.
+func TestGetUserNotFound(t *testing.T) {
+	controller := Controller{Api: api.NewClient(api.Options{
+		Uri:           os.Getenv("OPNSENSE_URI"),
+		APIKey:        os.Getenv("OPNSENSE_API_KEY"),
+		APISecret:     os.Getenv("OPNSENSE_API_SECRET"),
+		AllowInsecure: true,
+		MaxBackoff:    30,
+		MinBackoff:    1,
+		MaxRetries:    4,
+	})}
+	_, err := controller.GetUser(context.Background(), "00000000-0000-0000-0000-000000000000")
+	var nf *errs.NotFoundError
+	if !errors.As(err, &nf) {
+		t.Fatalf("GetUser of a missing UUID: err = %v, want NotFoundError", err)
+	}
 }
