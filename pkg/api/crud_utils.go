@@ -39,7 +39,7 @@ func set[K any](c *Client, ctx context.Context, opts ReqOpts, resource *K, endpo
 		uuid = respJson.UUID
 
 		// Reconfigure (i.e. restart) the OPNsense service
-		return c.ReconfigureService(ctx, opts.ReconfigureEndpoint)
+		return c.reconfigureService(ctx, opts.ReconfigureEndpoint)
 	})
 	return uuid, err
 }
@@ -161,6 +161,6 @@ func Delete(c *Client, ctx context.Context, opts ReqOpts, id string) error {
 		}
 
 		// Reconfigure (i.e. restart) the OPNsense service
-		return c.ReconfigureService(ctx, opts.ReconfigureEndpoint)
+		return c.reconfigureService(ctx, opts.ReconfigureEndpoint)
 	})
 }
