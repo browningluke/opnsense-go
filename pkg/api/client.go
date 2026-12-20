@@ -184,8 +184,16 @@ func (c *Client) doRequest(ctx context.Context, method, endpoint string, body an
 	return nil
 }
 
-// ReconfigureService defined at the endpoint.
+// ReconfigureService applies the configuration of the service at endpoint.
+// It holds the global mutex, like the CRUD and RPC helpers: OPNsense doesn't
+// serialise service actions, and concurrent reconfigures can start a second
+// daemon that a later stop never reaches.
 func (c *Client) ReconfigureService(ctx context.Context, endpoint string) error {
+	return withMutex(ctx, func() error { return c.reconfigureService(ctx, endpoint) })
+}
+
+// reconfigureService is ReconfigureService for callers that already hold the mutex.
+func (c *Client) reconfigureService(ctx context.Context, endpoint string) error {
 	// Handle services without a reconfigure endpoint
 	if endpoint == "" {
 		return nil

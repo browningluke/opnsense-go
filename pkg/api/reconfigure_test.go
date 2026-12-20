@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -95,4 +97,55 @@ func stopped(n int) []string {
 		s[i] = "stopped"
 	}
 	return s
+}
+
+// A settings resource applies its change with a standalone ReconfigureService
+// while other resources' CRUD calls reconfigure the same service. OPNsense runs
+// overlapping service actions in parallel (two os-caddy starts leave two
+// daemons), so the client must never have two reconfigures in flight.
+func TestReconfigureServiceSerialised(t *testing.T) {
+	var inFlight, maxInFlight atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := inFlight.Add(1)
+		defer inFlight.Add(-1)
+		for {
+			m := maxInFlight.Load()
+			if n <= m || maxInFlight.CompareAndSwap(m, n) {
+				break
+			}
+		}
+		time.Sleep(20 * time.Millisecond)
+		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/reconfigure") {
+			_, _ = w.Write([]byte(`{"status":"ok"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"result":"saved","uuid":"u"}`))
+	}))
+	defer srv.Close()
+
+	c := NewClient(Options{Uri: srv.URL, APIKey: "k", APISecret: "s", MaxRetries: 1, MinBackoff: 1, MaxBackoff: 1})
+	opts := ReqOpts{AddEndpoint: "/test/item/add", ReconfigureEndpoint: "/test/service/reconfigure", Monad: "item"}
+	ctx := context.Background()
+
+	var wg sync.WaitGroup
+	for i := 0; i < 4; i++ {
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			if err := c.ReconfigureService(ctx, "/test/service/reconfigure"); err != nil {
+				t.Error(err)
+			}
+		}()
+		go func() {
+			defer wg.Done()
+			if _, err := Add(c, ctx, opts, &struct{}{}); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	if got := maxInFlight.Load(); got != 1 {
+		t.Fatalf("%d requests were in flight at once, want 1", got)
+	}
 }
