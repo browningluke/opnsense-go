@@ -16,6 +16,7 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/dyndns"
 	"github.com/browningluke/opnsense-go/pkg/firewall"
 	"github.com/browningluke/opnsense-go/pkg/haproxy"
+	"github.com/browningluke/opnsense-go/pkg/hwprobe"
 	"github.com/browningluke/opnsense-go/pkg/ids"
 	"github.com/browningluke/opnsense-go/pkg/interfaces"
 	"github.com/browningluke/opnsense-go/pkg/ipsec"
@@ -49,6 +50,7 @@ type Client interface {
 	Dyndns() *dyndns.Controller
 	Firewall() *firewall.Controller
 	Haproxy() *haproxy.Controller
+	Hwprobe() *hwprobe.Controller
 	Ids() *ids.Controller
 	Interfaces() *interfaces.Controller
 	Ipsec() *ipsec.Controller
@@ -123,6 +125,10 @@ func (c *client) Firewall() *firewall.Controller {
 
 func (c *client) Haproxy() *haproxy.Controller {
 	return &haproxy.Controller{Api: c.a}
+}
+
+func (c *client) Hwprobe() *hwprobe.Controller {
+	return &hwprobe.Controller{Api: c.a}
 }
 
 func (c *client) Ids() *ids.Controller {

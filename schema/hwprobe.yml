@@ -1,0 +1,30 @@
+---
+# os-hw-probe plugin (model OPNsense/Hwprobe/General), /api/hwprobe/general/*
+name: hwprobe
+rpc:
+  - name: General
+    filename: general
+    rpc_calls:
+      - name: Get
+        endpoint: /hwprobe/general/get
+        method: GET
+        result_type: GeneralWrapper
+      - name: Set
+        endpoint: /hwprobe/general/set
+        method: POST
+        params:
+          - name: general
+            optional: false
+            bodyParameter: false
+            customType: General
+        result_type: api.ActionResult
+    customTypes:
+      GeneralWrapper:
+      - name: General
+        type: General
+        key: general
+
+      General:
+      - name: Enabled
+        type: string
+        key: enabled
