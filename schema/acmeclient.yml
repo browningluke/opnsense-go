@@ -1,0 +1,1373 @@
+---
+name: acmeclient
+# Requires the os-acme-client plugin.
+# The GUI applies account, validation, certificate and action changes without a service reconfigure.
+resources:
+  - name: Account
+    filename: account
+    monad: account
+    endpoints:
+      add: "/acmeclient/accounts/add"
+      get: "/acmeclient/accounts/get"
+      update: "/acmeclient/accounts/update"
+      delete: "/acmeclient/accounts/del"
+    attrs:
+      - name: Id
+        type: string
+        key: id
+        omitEmpty: true
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: Name
+        type: string
+        key: name
+      - name: Description
+        type: string
+        key: description
+      - name: Email
+        type: string
+        key: email
+      - name: CA
+        type: SelectedMap
+        key: ca
+      - name: CustomCA
+        type: string
+        key: custom_ca
+      - name: EabKid
+        type: string
+        key: eab_kid
+      - name: EabHmac
+        type: string
+        key: eab_hmac
+      - name: Key
+        type: string
+        key: key
+        omitEmpty: true
+      - name: StatusCode
+        type: string
+        key: statusCode
+        omitEmpty: true
+      - name: StatusLastUpdate
+        type: string
+        key: statusLastUpdate
+        omitEmpty: true
+
+  - name: Validation
+    filename: validation
+    monad: validation
+    endpoints:
+      add: "/acmeclient/validations/add"
+      get: "/acmeclient/validations/get"
+      update: "/acmeclient/validations/update"
+      delete: "/acmeclient/validations/del"
+    attrs:
+      - name: Id
+        type: string
+        key: id
+        omitEmpty: true
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: Name
+        type: string
+        key: name
+      - name: Description
+        type: string
+        key: description
+      - name: Method
+        type: SelectedMap
+        key: method
+      - name: HttpService
+        type: SelectedMap
+        key: http_service
+      - name: HttpOpnAutodiscovery
+        type: string
+        key: http_opn_autodiscovery
+      - name: HttpOpnInterface
+        type: SelectedMap
+        key: http_opn_interface
+      - name: HttpOpnIpaddresses
+        type: SelectedMapList
+        key: http_opn_ipaddresses
+      - name: HttpHaproxyInject
+        type: string
+        key: http_haproxyInject
+      - name: HttpHaproxyFrontends
+        type: SelectedMapList
+        key: http_haproxyFrontends
+      - name: TlsalpnService
+        type: SelectedMap
+        key: tlsalpn_service
+      - name: TlsalpnAcmeAutodiscovery
+        type: string
+        key: tlsalpn_acme_autodiscovery
+      - name: TlsalpnAcmeInterface
+        type: SelectedMap
+        key: tlsalpn_acme_interface
+      - name: TlsalpnAcmeIpaddresses
+        type: SelectedMapList
+        key: tlsalpn_acme_ipaddresses
+      - name: DnsService
+        type: SelectedMap
+        key: dns_service
+      - name: DnsSleep
+        type: string
+        key: dns_sleep
+      - name: DnsActive24ApiKey
+        type: string
+        key: dns_active24_api_key
+      - name: DnsActive24ApiSecret
+        type: string
+        key: dns_active24_api_secret
+      - name: DnsAdKey
+        type: string
+        key: dns_ad_key
+      - name: DnsAliKey
+        type: string
+        key: dns_ali_key
+      - name: DnsAliSecret
+        type: string
+        key: dns_ali_secret
+      - name: DnsAutodnsUser
+        type: string
+        key: dns_autodns_user
+      - name: DnsAutodnsPassword
+        type: string
+        key: dns_autodns_password
+      - name: DnsAutodnsContext
+        type: string
+        key: dns_autodns_context
+      - name: DnsAwsId
+        type: string
+        key: dns_aws_id
+      - name: DnsAwsSecret
+        type: string
+        key: dns_aws_secret
+      - name: DnsAzurednsSubscriptionid
+        type: string
+        key: dns_azuredns_subscriptionid
+      - name: DnsAzurednsTenantid
+        type: string
+        key: dns_azuredns_tenantid
+      - name: DnsAzurednsAppid
+        type: string
+        key: dns_azuredns_appid
+      - name: DnsAzurednsClientsecret
+        type: string
+        key: dns_azuredns_clientsecret
+      - name: DnsAzurednsManagedidentity
+        type: string
+        key: dns_azuredns_managedidentity
+      - name: DnsBhostedUser
+        type: string
+        key: dns_bhosted_user
+      - name: DnsBhostedPassword
+        type: string
+        key: dns_bhosted_password
+      - name: DnsBhostedTtl
+        type: string
+        key: dns_bhosted_ttl
+      - name: DnsBhostedSld
+        type: string
+        key: dns_bhosted_sld
+      - name: DnsBhostedTld
+        type: string
+        key: dns_bhosted_tld
+      - name: DnsBunnyApiKey
+        type: string
+        key: dns_bunny_api_key
+      - name: DnsCfEmail
+        type: string
+        key: dns_cf_email
+      - name: DnsCfKey
+        type: string
+        key: dns_cf_key
+      - name: DnsCfToken
+        type: string
+        key: dns_cf_token
+      - name: DnsCfAccountId
+        type: string
+        key: dns_cf_account_id
+      - name: DnsCfZoneId
+        type: string
+        key: dns_cf_zone_id
+      - name: DnsCloudnsAuthId
+        type: string
+        key: dns_cloudns_auth_id
+      - name: DnsCloudnsSubAuthId
+        type: string
+        key: dns_cloudns_sub_auth_id
+      - name: DnsCloudnsAuthPassword
+        type: string
+        key: dns_cloudns_auth_password
+      - name: DnsCxKey
+        type: string
+        key: dns_cx_key
+      - name: DnsCxSecret
+        type: string
+        key: dns_cx_secret
+      - name: DnsCyonUser
+        type: string
+        key: dns_cyon_user
+      - name: DnsCyonPassword
+        type: string
+        key: dns_cyon_password
+      - name: DnsDaKey
+        type: string
+        key: dns_da_key
+      - name: DnsDaInsecure
+        type: string
+        key: dns_da_insecure
+      - name: DnsDdnssToken
+        type: string
+        key: dns_ddnss_token
+      - name: DnsDgonKey
+        type: string
+        key: dns_dgon_key
+      - name: DnsDnsexitAuthUser
+        type: string
+        key: dns_dnsexit_auth_user
+      - name: DnsDnsexitAuthPass
+        type: string
+        key: dns_dnsexit_auth_pass
+      - name: DnsDnsexitApi
+        type: string
+        key: dns_dnsexit_api
+      - name: DnsDnshomePassword
+        type: string
+        key: dns_dnshome_password
+      - name: DnsDnshomeSubdomain
+        type: string
+        key: dns_dnshome_subdomain
+      - name: DnsDnsimpleToken
+        type: string
+        key: dns_dnsimple_token
+      - name: DnsDnsservicesUser
+        type: string
+        key: dns_dnsservices_user
+      - name: DnsDnsservicesPassword
+        type: string
+        key: dns_dnsservices_password
+      - name: DnsDoapiToken
+        type: string
+        key: dns_doapi_token
+      - name: DnsDoPid
+        type: string
+        key: dns_do_pid
+      - name: DnsDoPassword
+        type: string
+        key: dns_do_password
+      - name: DnsDomeneshopToken
+        type: string
+        key: dns_domeneshop_token
+      - name: DnsDomeneshopSecret
+        type: string
+        key: dns_domeneshop_secret
+      - name: DnsDpId
+        type: string
+        key: dns_dp_id
+      - name: DnsDpKey
+        type: string
+        key: dns_dp_key
+      - name: DnsDhKey
+        type: string
+        key: dns_dh_key
+      - name: DnsDuckdnsToken
+        type: string
+        key: dns_duckdns_token
+      - name: DnsDynCustomer
+        type: string
+        key: dns_dyn_customer
+      - name: DnsDynUser
+        type: string
+        key: dns_dyn_user
+      - name: DnsDynPassword
+        type: string
+        key: dns_dyn_password
+      - name: DnsDynuClientid
+        type: string
+        key: dns_dynu_clientid
+      - name: DnsDynuSecret
+        type: string
+        key: dns_dynu_secret
+      - name: DnsFreednsUser
+        type: string
+        key: dns_freedns_user
+      - name: DnsFreednsPassword
+        type: string
+        key: dns_freedns_password
+      - name: DnsFreemyipToken
+        type: string
+        key: dns_freemyip_token
+      - name: DnsFornexApiKey
+        type: string
+        key: dns_fornex_api_key
+      - name: DnsGandiLivednsKey
+        type: string
+        key: dns_gandi_livedns_key
+      - name: DnsGandiLivednsToken
+        type: string
+        key: dns_gandi_livedns_token
+      - name: DnsGcloudKey
+        type: string
+        key: dns_gcloud_key
+      - name: DnsGcoreToken
+        type: string
+        key: dns_gcore_token
+      - name: DnsGoogledomainsAccessToken
+        type: string
+        key: dns_googledomains_access_token
+      - name: DnsGoogledomainsZone
+        type: string
+        key: dns_googledomains_zone
+      - name: DnsGdKey
+        type: string
+        key: dns_gd_key
+      - name: DnsGdSecret
+        type: string
+        key: dns_gd_secret
+      - name: DnsHostingdeServer
+        type: string
+        key: dns_hostingde_server
+      - name: DnsHostingdeApiKey
+        type: string
+        key: dns_hostingde_apiKey
+      - name: DnsHostingerToken
+        type: string
+        key: dns_hostinger_token
+      - name: DnsHeUser
+        type: string
+        key: dns_he_user
+      - name: DnsHePassword
+        type: string
+        key: dns_he_password
+      - name: DnsHeDdnsKey
+        type: string
+        key: dns_he_ddns_key
+      - name: DnsInfobloxCredentials
+        type: string
+        key: dns_infoblox_credentials
+      - name: DnsInfobloxServer
+        type: string
+        key: dns_infoblox_server
+      - name: DnsInwxUser
+        type: string
+        key: dns_inwx_user
+      - name: DnsInwsPassword
+        type: string
+        key: dns_inws_password
+      - name: DnsInwxPassword
+        type: string
+        key: dns_inwx_password
+      - name: DnsInwxSharedSecret
+        type: string
+        key: dns_inwx_shared_secret
+      - name: DnsIonosPrefix
+        type: string
+        key: dns_ionos_prefix
+      - name: DnsIonosSecret
+        type: string
+        key: dns_ionos_secret
+      - name: DnsIpv64Token
+        type: string
+        key: dns_ipv64_token
+      - name: DnsIspconfigUser
+        type: string
+        key: dns_ispconfig_user
+      - name: DnsIspconfigPassword
+        type: string
+        key: dns_ispconfig_password
+      - name: DnsIspconfigApi
+        type: string
+        key: dns_ispconfig_api
+      - name: DnsIspconfigInsecure
+        type: string
+        key: dns_ispconfig_insecure
+      - name: DnsJdId
+        type: string
+        key: dns_jd_id
+      - name: DnsJdRegion
+        type: string
+        key: dns_jd_region
+      - name: DnsJdSecret
+        type: string
+        key: dns_jd_secret
+      - name: DnsJokerUsername
+        type: string
+        key: dns_joker_username
+      - name: DnsJokerPassword
+        type: string
+        key: dns_joker_password
+      - name: DnsKinghostUsername
+        type: string
+        key: dns_kinghost_username
+      - name: DnsKinghostPassword
+        type: string
+        key: dns_kinghost_password
+      - name: DnsKnotServer
+        type: string
+        key: dns_knot_server
+      - name: DnsKnotKey
+        type: string
+        key: dns_knot_key
+      - name: DnsLexiconProvider
+        type: SelectedMap
+        key: dns_lexicon_provider
+      - name: DnsLexiconUser
+        type: string
+        key: dns_lexicon_user
+      - name: DnsLexiconToken
+        type: string
+        key: dns_lexicon_token
+      - name: DnsLimacityApikey
+        type: string
+        key: dns_limacity_apikey
+      - name: DnsLinodeKey
+        type: string
+        key: dns_linode_key
+      - name: DnsLinodeV4Key
+        type: string
+        key: dns_linode_v4_key
+      - name: DnsLoopiaApi
+        type: string
+        key: dns_loopia_api
+      - name: DnsLoopiaUser
+        type: string
+        key: dns_loopia_user
+      - name: DnsLoopiaPassword
+        type: string
+        key: dns_loopia_password
+      - name: DnsLuaEmail
+        type: string
+        key: dns_lua_email
+      - name: DnsLuaKey
+        type: string
+        key: dns_lua_key
+      - name: DnsMiabUser
+        type: string
+        key: dns_miab_user
+      - name: DnsMiabPassword
+        type: string
+        key: dns_miab_password
+      - name: DnsMiabServer
+        type: string
+        key: dns_miab_server
+      - name: DnsMeKey
+        type: string
+        key: dns_me_key
+      - name: DnsMeSecret
+        type: string
+        key: dns_me_secret
+      - name: DnsMydnsjpMasterid
+        type: string
+        key: dns_mydnsjp_masterid
+      - name: DnsMydnsjpPassword
+        type: string
+        key: dns_mydnsjp_password
+      - name: DnsMylocToken
+        type: string
+        key: dns_myloc_token
+      - name: DnsMythicBeastsKey
+        type: string
+        key: dns_mythic_beasts_key
+      - name: DnsMythicBeastsSecret
+        type: string
+        key: dns_mythic_beasts_secret
+      - name: DnsNamecheapUser
+        type: string
+        key: dns_namecheap_user
+      - name: DnsNamecheapApi
+        type: string
+        key: dns_namecheap_api
+      - name: DnsNamecheapSourceip
+        type: string
+        key: dns_namecheap_sourceip
+      - name: DnsNamecomUser
+        type: string
+        key: dns_namecom_user
+      - name: DnsNamecomToken
+        type: string
+        key: dns_namecom_token
+      - name: DnsNamesiloKey
+        type: string
+        key: dns_namesilo_key
+      - name: DnsNederhostKey
+        type: string
+        key: dns_nederhost_key
+      - name: DnsNetcupCid
+        type: string
+        key: dns_netcup_cid
+      - name: DnsNetcupKey
+        type: string
+        key: dns_netcup_key
+      - name: DnsNetcupPw
+        type: string
+        key: dns_netcup_pw
+      - name: DnsNjallaToken
+        type: string
+        key: dns_njalla_token
+      - name: DnsNsoneKey
+        type: string
+        key: dns_nsone_key
+      - name: DnsNsupdateServer
+        type: string
+        key: dns_nsupdate_server
+      - name: DnsNsupdateZone
+        type: string
+        key: dns_nsupdate_zone
+      - name: DnsNsupdateKey
+        type: string
+        key: dns_nsupdate_key
+      - name: DnsOciCliUser
+        type: string
+        key: dns_oci_cli_user
+      - name: DnsOciCliTenancy
+        type: string
+        key: dns_oci_cli_tenancy
+      - name: DnsOciCliRegion
+        type: string
+        key: dns_oci_cli_region
+      - name: DnsOciCliKey
+        type: string
+        key: dns_oci_cli_key
+      - name: DnsOnlineKey
+        type: string
+        key: dns_online_key
+      - name: DnsOpenproviderRestUsername
+        type: string
+        key: dns_openprovider_rest_username
+      - name: DnsOpenproviderRestPassword
+        type: string
+        key: dns_openprovider_rest_password
+      - name: DnsOpnsenseHost
+        type: string
+        key: dns_opnsense_host
+      - name: DnsOpnsensePort
+        type: string
+        key: dns_opnsense_port
+      - name: DnsOpnsenseKey
+        type: string
+        key: dns_opnsense_key
+      - name: DnsOpnsenseToken
+        type: string
+        key: dns_opnsense_token
+      - name: DnsOpnsenseInsecure
+        type: string
+        key: dns_opnsense_insecure
+      - name: DnsOvhAppKey
+        type: string
+        key: dns_ovh_app_key
+      - name: DnsOvhAppSecret
+        type: string
+        key: dns_ovh_app_secret
+      - name: DnsOvhConsumerKey
+        type: string
+        key: dns_ovh_consumer_key
+      - name: DnsOvhEndpoint
+        type: string
+        key: dns_ovh_endpoint
+      - name: DnsPleskxmlUser
+        type: string
+        key: dns_pleskxml_user
+      - name: DnsPleskxmlPass
+        type: string
+        key: dns_pleskxml_pass
+      - name: DnsPleskxmlUri
+        type: string
+        key: dns_pleskxml_uri
+      - name: DnsPdnsUrl
+        type: string
+        key: dns_pdns_url
+      - name: DnsPdnsServerid
+        type: string
+        key: dns_pdns_serverid
+      - name: DnsPdnsToken
+        type: string
+        key: dns_pdns_token
+      - name: DnsPorkbunKey
+        type: string
+        key: dns_porkbun_key
+      - name: DnsPorkbunSecret
+        type: string
+        key: dns_porkbun_secret
+      - name: DnsSlKey
+        type: string
+        key: dns_sl_key
+      - name: DnsSlApiver
+        type: SelectedMap
+        key: dns_sl_apiver
+      - name: DnsSlTokenLifetime
+        type: string
+        key: dns_sl_token_lifetime
+      - name: DnsSlAccountId
+        type: string
+        key: dns_sl_account_id
+      - name: DnsSlProjectName
+        type: string
+        key: dns_sl_project_name
+      - name: DnsSlLoginName
+        type: string
+        key: dns_sl_login_name
+      - name: DnsSlPassword
+        type: string
+        key: dns_sl_password
+      - name: DnsSelfhostApikey
+        type: string
+        key: dns_selfhost_apikey
+      - name: DnsSelfhostMap
+        type: string
+        key: dns_selfhost_map
+      - name: DnsServercowUsername
+        type: string
+        key: dns_servercow_username
+      - name: DnsServercowPassword
+        type: string
+        key: dns_servercow_password
+      - name: DnsSimplyApiKey
+        type: string
+        key: dns_simply_api_key
+      - name: DnsSimplyAccountName
+        type: string
+        key: dns_simply_account_name
+      - name: DnsSpaceshipApiKey
+        type: string
+        key: dns_spaceship_api_key
+      - name: DnsSpaceshipApiSecret
+        type: string
+        key: dns_spaceship_api_secret
+      - name: DnsSpaceshipRootDomain
+        type: string
+        key: dns_spaceship_root_domain
+      - name: DnsTechnitiumToken
+        type: string
+        key: dns_technitium_token
+      - name: DnsTechnitiumHostname
+        type: string
+        key: dns_technitium_hostname
+      - name: DnsTransipUsername
+        type: string
+        key: dns_transip_username
+      - name: DnsTransipKey
+        type: string
+        key: dns_transip_key
+      - name: DnsTransipTokenGlobalKey
+        type: string
+        key: dns_transip_token_global_key
+      - name: DnsTimewebToken
+        type: string
+        key: dns_timeweb_token
+      - name: DnsUdrUser
+        type: string
+        key: dns_udr_user
+      - name: DnsUdrPassword
+        type: string
+        key: dns_udr_password
+      - name: DnsUnoKey
+        type: string
+        key: dns_uno_key
+      - name: DnsUnoUser
+        type: string
+        key: dns_uno_user
+      - name: DnsVscaleKey
+        type: string
+        key: dns_vscale_key
+      - name: DnsVultrKey
+        type: string
+        key: dns_vultr_key
+      - name: DnsYandexToken
+        type: string
+        key: dns_yandex_token
+      - name: DnsZiloreKey
+        type: string
+        key: dns_zilore_key
+      - name: DnsZmKey
+        type: string
+        key: dns_zm_key
+      - name: DnsGdnsdkUser
+        type: string
+        key: dns_gdnsdk_user
+      - name: DnsGdnsdkPassword
+        type: string
+        key: dns_gdnsdk_password
+      - name: DnsAcmednsUser
+        type: string
+        key: dns_acmedns_user
+      - name: DnsAcmednsPassword
+        type: string
+        key: dns_acmedns_password
+      - name: DnsAcmednsSubdomain
+        type: string
+        key: dns_acmedns_subdomain
+      - name: DnsAcmednsUpdateurl
+        type: string
+        key: dns_acmedns_updateurl
+      - name: DnsAcmednsBaseurl
+        type: string
+        key: dns_acmedns_baseurl
+      - name: DnsAcmeproxyEndpoint
+        type: string
+        key: dns_acmeproxy_endpoint
+      - name: DnsAcmeproxyUsername
+        type: string
+        key: dns_acmeproxy_username
+      - name: DnsAcmeproxyPassword
+        type: string
+        key: dns_acmeproxy_password
+      - name: DnsVariomediaKey
+        type: string
+        key: dns_variomedia_key
+      - name: DnsSchlundtechUser
+        type: string
+        key: dns_schlundtech_user
+      - name: DnsSchlundtechPassword
+        type: string
+        key: dns_schlundtech_password
+      - name: DnsEasydnsApitoken
+        type: string
+        key: dns_easydns_apitoken
+      - name: DnsEasydnsApikey
+        type: string
+        key: dns_easydns_apikey
+      - name: DnsEdgecenterApikey
+        type: string
+        key: dns_edgecenter_apikey
+      - name: DnsEuservUser
+        type: string
+        key: dns_euserv_user
+      - name: DnsEuservPassword
+        type: string
+        key: dns_euserv_password
+      - name: DnsLeasewebKey
+        type: string
+        key: dns_leaseweb_key
+      - name: DnsCnUser
+        type: string
+        key: dns_cn_user
+      - name: DnsCnPassword
+        type: string
+        key: dns_cn_password
+      - name: DnsArvanToken
+        type: string
+        key: dns_arvan_token
+      - name: DnsArtfilesUsername
+        type: string
+        key: dns_artfiles_username
+      - name: DnsArtfilesPassword
+        type: string
+        key: dns_artfiles_password
+      - name: DnsHetznerToken
+        type: string
+        key: dns_hetzner_token
+      - name: DnsHetznercloudToken
+        type: string
+        key: dns_hetznercloud_token
+      - name: DnsHexonetLogin
+        type: string
+        key: dns_hexonet_login
+      - name: DnsHexonetPassword
+        type: string
+        key: dns_hexonet_password
+      - name: Dns1984hostingUser
+        type: string
+        key: dns_1984hosting_user
+      - name: Dns1984hostingPassword
+        type: string
+        key: dns_1984hosting_password
+      - name: Dns1984hostingTotpSecret
+        type: string
+        key: dns_1984hosting_totp_secret
+      - name: DnsKasLogin
+        type: string
+        key: dns_kas_login
+      - name: DnsKasAuthdata
+        type: string
+        key: dns_kas_authdata
+      - name: DnsKasAuthtype
+        type: SelectedMap
+        key: dns_kas_authtype
+      - name: DnsDnsmintApiKey
+        type: string
+        key: dns_dnsmint_api_key
+      - name: DnsDesecToken
+        type: string
+        key: dns_desec_token
+      - name: DnsDesecName
+        type: string
+        key: dns_desec_name
+      - name: DnsInfomaniakToken
+        type: string
+        key: dns_infomaniak_token
+      - name: DnsZoneUsername
+        type: string
+        key: dns_zone_username
+      - name: DnsZoneKey
+        type: string
+        key: dns_zone_key
+      - name: DnsDynv6Token
+        type: string
+        key: dns_dynv6_token
+      - name: DnsCpanelUser
+        type: string
+        key: dns_cpanel_user
+      - name: DnsCpanelToken
+        type: string
+        key: dns_cpanel_token
+      - name: DnsCpanelHostname
+        type: string
+        key: dns_cpanel_hostname
+      - name: DnsRegruUsername
+        type: string
+        key: dns_regru_username
+      - name: DnsRegruPassword
+        type: string
+        key: dns_regru_password
+      - name: DnsNicUsername
+        type: string
+        key: dns_nic_username
+      - name: DnsNicPassword
+        type: string
+        key: dns_nic_password
+      - name: DnsNicClient
+        type: string
+        key: dns_nic_client
+      - name: DnsNicSecret
+        type: string
+        key: dns_nic_secret
+      - name: DnsWebsupportApiKey
+        type: string
+        key: dns_websupport_api_key
+      - name: DnsWebsupportApiSecret
+        type: string
+        key: dns_websupport_api_secret
+      - name: DnsWedosUsername
+        type: string
+        key: dns_wedos_username
+      - name: DnsWedosWapipass
+        type: string
+        key: dns_wedos_wapipass
+      - name: DnsWorld4youUsername
+        type: string
+        key: dns_world4you_username
+      - name: DnsWorld4youPassword
+        type: string
+        key: dns_world4you_password
+      - name: DnsAuroraKey
+        type: string
+        key: dns_aurora_key
+      - name: DnsAuroraSecret
+        type: string
+        key: dns_aurora_secret
+      - name: DnsConohaUser
+        type: string
+        key: dns_conoha_user
+      - name: DnsConohaPassword
+        type: string
+        key: dns_conoha_password
+      - name: DnsConohaTenantid
+        type: string
+        key: dns_conoha_tenantid
+      - name: DnsConohaIdapi
+        type: string
+        key: dns_conoha_idapi
+      - name: DnsConstellixKey
+        type: string
+        key: dns_constellix_key
+      - name: DnsConstellixSecret
+        type: string
+        key: dns_constellix_secret
+      - name: DnsExoscaleKey
+        type: string
+        key: dns_exoscale_key
+      - name: DnsExoscaleSecret
+        type: string
+        key: dns_exoscale_secret
+      - name: DnsInternetbsKey
+        type: string
+        key: dns_internetbs_key
+      - name: DnsInternetbsPassword
+        type: string
+        key: dns_internetbs_password
+      - name: DnsPointhqKey
+        type: string
+        key: dns_pointhq_key
+      - name: DnsPointhqEmail
+        type: string
+        key: dns_pointhq_email
+      - name: DnsRackspaceUser
+        type: string
+        key: dns_rackspace_user
+      - name: DnsRackspaceKey
+        type: string
+        key: dns_rackspace_key
+      - name: DnsRage4Token
+        type: string
+        key: dns_rage4_token
+      - name: DnsRage4User
+        type: string
+        key: dns_rage4_user
+      - name: DnsRcode0ApiToken
+        type: string
+        key: dns_rcode0_api_token
+      - name: DnsRcode0Url
+        type: string
+        key: dns_rcode0_url
+      - name: DnsRcode0Ttl
+        type: string
+        key: dns_rcode0_ttl
+      - name: DnsMijnhostApiKey
+        type: string
+        key: dns_mijnhost_api_key
+      - name: DnsScalewayToken
+        type: string
+        key: dns_scaleway_token
+      - name: DnsZoneeditId
+        type: string
+        key: dns_zoneedit_id
+      - name: DnsZoneeditToken
+        type: string
+        key: dns_zoneedit_token
+      - name: DnsSelfhostUser
+        type: string
+        key: dns_selfhost_user
+      - name: DnsSelfhostPassword
+        type: string
+        key: dns_selfhost_password
+
+  - name: Certificate
+    filename: certificate
+    monad: certificate
+    endpoints:
+      add: "/acmeclient/certificates/add"
+      get: "/acmeclient/certificates/get"
+      update: "/acmeclient/certificates/update"
+      delete: "/acmeclient/certificates/del"
+    attrs:
+      - name: Id
+        type: string
+        key: id
+        omitEmpty: true
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: Name
+        type: string
+        key: name
+      - name: Description
+        type: string
+        key: description
+      - name: AltNames
+        type: SelectedMapList
+        key: altNames
+      - name: Account
+        type: SelectedMap
+        key: account
+      - name: ValidationMethod
+        type: SelectedMap
+        key: validationMethod
+      - name: KeyLength
+        type: SelectedMap
+        key: keyLength
+      - name: Ocsp
+        type: string
+        key: ocsp
+      - name: Profile
+        type: string
+        key: profile
+      - name: RestartActions
+        type: SelectedMapListOrdered
+        key: restartActions
+      - name: AutoRenewal
+        type: string
+        key: autoRenewal
+      - name: RenewInterval
+        type: string
+        key: renewInterval
+      - name: Aliasmode
+        type: SelectedMap
+        key: aliasmode
+      - name: Domainalias
+        type: string
+        key: domainalias
+      - name: Challengealias
+        type: string
+        key: challengealias
+      - name: CertRefId
+        type: string
+        key: certRefId
+        omitEmpty: true
+      - name: LastUpdate
+        type: string
+        key: lastUpdate
+        omitEmpty: true
+      - name: StatusCode
+        type: string
+        key: statusCode
+        omitEmpty: true
+      - name: StatusLastUpdate
+        type: string
+        key: statusLastUpdate
+        omitEmpty: true
+
+  - name: Action
+    filename: action
+    monad: action
+    endpoints:
+      add: "/acmeclient/actions/add"
+      get: "/acmeclient/actions/get"
+      update: "/acmeclient/actions/update"
+      delete: "/acmeclient/actions/del"
+    attrs:
+      - name: Id
+        type: string
+        key: id
+        omitEmpty: true
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: Name
+        type: string
+        key: name
+      - name: Description
+        type: string
+        key: description
+      - name: Type
+        type: SelectedMap
+        key: type
+      - name: SftpHost
+        type: string
+        key: sftp_host
+      - name: SftpHostKey
+        type: string
+        key: sftp_host_key
+      - name: SftpPort
+        type: string
+        key: sftp_port
+      - name: SftpUser
+        type: string
+        key: sftp_user
+      - name: SftpIdentityType
+        type: SelectedMap
+        key: sftp_identity_type
+      - name: SftpRemotePath
+        type: string
+        key: sftp_remote_path
+      - name: SftpChgrp
+        type: string
+        key: sftp_chgrp
+      - name: SftpChmod
+        type: string
+        key: sftp_chmod
+      - name: SftpChmodKey
+        type: string
+        key: sftp_chmod_key
+      - name: SftpModtime
+        type: string
+        key: sftp_modtime
+      - name: SftpFilenameCert
+        type: string
+        key: sftp_filename_cert
+      - name: SftpFilenameKey
+        type: string
+        key: sftp_filename_key
+      - name: SftpFilenameCa
+        type: string
+        key: sftp_filename_ca
+      - name: SftpFilenameFullchain
+        type: string
+        key: sftp_filename_fullchain
+      - name: RemoteSshHost
+        type: string
+        key: remote_ssh_host
+      - name: RemoteSshHostKey
+        type: string
+        key: remote_ssh_host_key
+      - name: RemoteSshPort
+        type: string
+        key: remote_ssh_port
+      - name: RemoteSshUser
+        type: string
+        key: remote_ssh_user
+      - name: RemoteSshIdentityType
+        type: SelectedMap
+        key: remote_ssh_identity_type
+      - name: RemoteSshCommand
+        type: string
+        key: remote_ssh_command
+      - name: Configd
+        type: SelectedMap
+        key: configd
+      - name: ConfigdGenericCommand
+        type: SelectedMap
+        key: configd_generic_command
+      - name: AcmeSynologyDsmHostname
+        type: string
+        key: acme_synology_dsm_hostname
+      - name: AcmeSynologyDsmPort
+        type: string
+        key: acme_synology_dsm_port
+      - name: AcmeSynologyDsmScheme
+        type: SelectedMap
+        key: acme_synology_dsm_scheme
+      - name: AcmeSynologyDsmUsername
+        type: string
+        key: acme_synology_dsm_username
+      - name: AcmeSynologyDsmPassword
+        type: string
+        key: acme_synology_dsm_password
+      - name: AcmeSynologyDsmCreate
+        type: string
+        key: acme_synology_dsm_create
+      - name: AcmeSynologyDsmDeviceid
+        type: string
+        key: acme_synology_dsm_deviceid
+      - name: AcmeSynologyDsmDevicename
+        type: string
+        key: acme_synology_dsm_devicename
+      - name: AcmeSynologyDsmOtpcode
+        type: string
+        key: acme_synology_dsm_otpcode
+      - name: AcmeFritzboxUrl
+        type: string
+        key: acme_fritzbox_url
+      - name: AcmeFritzboxUsername
+        type: string
+        key: acme_fritzbox_username
+      - name: AcmeFritzboxPassword
+        type: string
+        key: acme_fritzbox_password
+      - name: AcmePanosUsername
+        type: string
+        key: acme_panos_username
+      - name: AcmePanosPassword
+        type: string
+        key: acme_panos_password
+      - name: AcmePanosHost
+        type: string
+        key: acme_panos_host
+      - name: AcmeProxmoxveUser
+        type: string
+        key: acme_proxmoxve_user
+      - name: AcmeProxmoxveServer
+        type: string
+        key: acme_proxmoxve_server
+      - name: AcmeProxmoxvePort
+        type: string
+        key: acme_proxmoxve_port
+      - name: AcmeProxmoxveNodename
+        type: string
+        key: acme_proxmoxve_nodename
+      - name: AcmeProxmoxveRealm
+        type: string
+        key: acme_proxmoxve_realm
+      - name: AcmeProxmoxveTokenid
+        type: string
+        key: acme_proxmoxve_tokenid
+      - name: AcmeProxmoxveTokenkey
+        type: string
+        key: acme_proxmoxve_tokenkey
+      - name: AcmeProxmoxbsUser
+        type: string
+        key: acme_proxmoxbs_user
+      - name: AcmeProxmoxbsServer
+        type: string
+        key: acme_proxmoxbs_server
+      - name: AcmeProxmoxbsPort
+        type: string
+        key: acme_proxmoxbs_port
+      - name: AcmeProxmoxbsNodename
+        type: string
+        key: acme_proxmoxbs_nodename
+      - name: AcmeProxmoxbsRealm
+        type: string
+        key: acme_proxmoxbs_realm
+      - name: AcmeProxmoxbsTokenid
+        type: string
+        key: acme_proxmoxbs_tokenid
+      - name: AcmeProxmoxbsTokenkey
+        type: string
+        key: acme_proxmoxbs_tokenkey
+      - name: AcmeRuckusHost
+        type: string
+        key: acme_ruckus_host
+      - name: AcmeRuckusUser
+        type: string
+        key: acme_ruckus_user
+      - name: AcmeRuckusPass
+        type: string
+        key: acme_ruckus_pass
+      - name: AcmeTruenasApikey
+        type: string
+        key: acme_truenas_apikey
+      - name: AcmeTruenasHostname
+        type: string
+        key: acme_truenas_hostname
+      - name: AcmeTruenasScheme
+        type: SelectedMap
+        key: acme_truenas_scheme
+      - name: AcmeTruenasWsApikey
+        type: string
+        key: acme_truenas_ws_apikey
+      - name: AcmeTruenasWsHostname
+        type: string
+        key: acme_truenas_ws_hostname
+      - name: AcmeTruenasWsProtocol
+        type: SelectedMap
+        key: acme_truenas_ws_protocol
+      - name: AcmeTruenasWebsocatApikey
+        type: string
+        key: acme_truenas_websocat_apikey
+      - name: AcmeTruenasWebsocatHostname
+        type: string
+        key: acme_truenas_websocat_hostname
+      - name: AcmeTruenasWebsocatProtocol
+        type: SelectedMap
+        key: acme_truenas_websocat_protocol
+      - name: AcmeTruenasWebsocatPort
+        type: string
+        key: acme_truenas_websocat_port
+      - name: AcmeTruenasWebsocatUpdateFtp
+        type: SelectedMap
+        key: acme_truenas_websocat_update_ftp
+      - name: AcmeTruenasWebsocatUpdateApps
+        type: SelectedMap
+        key: acme_truenas_websocat_update_apps
+      - name: AcmeTruenaswsApikey
+        type: string
+        key: acme_truenasws_apikey
+      - name: AcmeTruenaswsHostname
+        type: string
+        key: acme_truenasws_hostname
+      - name: AcmeTruenaswsProtocol
+        type: SelectedMap
+        key: acme_truenasws_protocol
+      - name: AcmeUnifiKeystore
+        type: string
+        key: acme_unifi_keystore
+      - name: AcmeVaultUrl
+        type: string
+        key: acme_vault_url
+      - name: AcmeVaultPrefix
+        type: string
+        key: acme_vault_prefix
+      - name: AcmeVaultToken
+        type: string
+        key: acme_vault_token
+      - name: AcmeVaultKvv2
+        type: string
+        key: acme_vault_kvv2
+      - name: AcmeZyxelGs1900Host
+        type: string
+        key: acme_zyxel_gs1900_host
+      - name: AcmeZyxelGs1900User
+        type: string
+        key: acme_zyxel_gs1900_user
+      - name: AcmeZyxelGs1900Password
+        type: string
+        key: acme_zyxel_gs1900_password
+      - name: AcmeZyxelGs1900Insecure
+        type: string
+        key: acme_zyxel_gs1900_insecure
+      - name: AcmeZyxelGs1900Reboot
+        type: string
+        key: acme_zyxel_gs1900_reboot
+      - name: AcmeJetkvmHost
+        type: string
+        key: acme_jetkvm_host
+      - name: AcmeJetkvmUser
+        type: string
+        key: acme_jetkvm_user
+      - name: AcmeJetkvmPort
+        type: string
+        key: acme_jetkvm_port
+      - name: AcmeJetkvmReboot
+        type: string
+        key: acme_jetkvm_reboot
+
+rpc:
+  - name: Settings
+    filename: settings
+    customTypes:
+      SettingsMonad:
+        - name: AcmeClient
+          type: SettingsBody
+          key: acmeclient
+      SettingsBody:
+        - name: Settings
+          type: Settings
+          key: settings
+      Settings:
+        - name: Enabled
+          type: string
+          key: enabled
+        - name: AutoRenewal
+          type: string
+          key: autoRenewal
+        - name: UpdateCron
+          type: SelectedMap
+          key: UpdateCron
+          omitEmpty: true
+        - name: Environment
+          type: SelectedMap
+          key: environment
+        - name: ChallengePort
+          type: string
+          key: challengePort
+        - name: TlsChallengePort
+          type: string
+          key: TLSchallengePort
+        - name: RestartTimeout
+          type: string
+          key: restartTimeout
+        - name: HaproxyIntegration
+          type: string
+          key: haproxyIntegration
+        - name: HaproxyAclRef
+          type: SelectedMap
+          key: haproxyAclRef
+          omitEmpty: true
+        - name: HaproxyActionRef
+          type: SelectedMap
+          key: haproxyActionRef
+          omitEmpty: true
+        - name: HaproxyServerRef
+          type: SelectedMap
+          key: haproxyServerRef
+          omitEmpty: true
+        - name: HaproxyBackendRef
+          type: SelectedMap
+          key: haproxyBackendRef
+          omitEmpty: true
+        - name: LogLevel
+          type: SelectedMap
+          key: logLevel
+        - name: ShowIntro
+          type: string
+          key: showIntro
+          omitEmpty: true
+    rpc_calls:
+      - name: Get
+        method: GET
+        endpoint: "/acmeclient/settings/get"
+        result_type: SettingsMonad
+      - name: Set
+        method: POST
+        endpoint: "/acmeclient/settings/set"
+        params:
+          - name: acmeclient
+            optional: false
+            bodyParameter: true
+            customType: SettingsBody
+        result_type: api.ActionResult
+      - name: Reconfigure
+        method: POST
+        endpoint: "/acmeclient/service/reconfigure"
+        result_type: api.ReconfigureStatusResult
+      - name: FetchCronIntegration
+        method: POST
+        endpoint: "/acmeclient/settings/fetch_cron_integration"
+        result_type: api.ActionResult
+      - name: FetchHAProxyIntegration
+        method: POST
+        endpoint: "/acmeclient/settings/fetch_ha_proxy_integration"
+        result_type: api.ActionResult
