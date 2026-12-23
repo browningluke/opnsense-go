@@ -195,3 +195,30 @@ rpc:
         # cache_stats.go, not a generated customType. The API returns "[]" when
         # empty and a map keyed by interface when populated.
         result_type: "CacheStats"
+
+  # System health (RRD) settings singleton, Reporting > Settings. OPNsense 26.7+.
+  - name: SystemHealth
+    filename: systemhealth
+    customTypes:
+      SystemHealth:
+        - name: Enabled
+          type: string
+          key: enabled
+      SystemHealthWrapper:
+        - name: SystemHealth
+          type: SystemHealth
+          key: systemhealth
+    rpc_calls:
+      - name: Get
+        method: GET
+        endpoint: "/diagnostics/systemhealth/get"
+        result_type: SystemHealthWrapper
+      - name: Set
+        method: POST
+        endpoint: "/diagnostics/systemhealth/set"
+        params:
+          - name: systemhealth
+            optional: false
+            bodyParameter: true
+            customType: SystemHealth
+        result_type: api.ActionResult
