@@ -58,8 +58,7 @@ jobs:
               "dnsmasq":  ["dnsmasq"],
               "ipsec":    ["ipsec"],
               "firewall": ["firewall"],
-              "other":    ["api", "auth", "bind", "caddy", "captiveportal", "core", "cron", "dhcrelay", "diagnostics",
-                           "dyndns", "haproxy", "hwprobe", "ids", "interfaces", "kea", "mdnsrepeater", "monit", "ntopng", "openvpn", "quagga", "redis", "routes", "routing", "syslog", "trafficshaper", "trust", "unbound",
+              "acmeclient", "api", "auth", "bind", "caddy", "captiveportal", "core", "cron", "dhcrelay", "diagnostics", "dyndns", "haproxy", "hwprobe", "ids", "interfaces", "kea", "mdnsrepeater", "monit", "ntopng", "openvpn", "other", "quagga", "redis", "routes", "routing", "syslog", "trafficshaper", "trust", "unbound",
                            "wireguard"],
           }
           # pkg/ directories that are infrastructure/generated — excluded from
