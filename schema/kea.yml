@@ -45,39 +45,51 @@ resources:
       - name: DdnsForwardZone
         type: string
         key: ddns_forward_zone
+        omitEmpty: true
       - name: DdnsReverseZone
         type: string
         key: ddns_reverse_zone
+        omitEmpty: true
       - name: DdnsQualifyingSuffix
         type: string
         key: ddns_qualifying_suffix
+        omitEmpty: true
       - name: DdnsDnsServer
         type: string
         key: ddns_dns_server
+        omitEmpty: true
       - name: DdnsDnsPort
         type: string
         key: ddns_dns_port
+        omitEmpty: true
       - name: DdnsDomainKeyName
         type: string
         key: ddns_domain_key_name
+        omitEmpty: true
       - name: DdnsDomainKeySecret
         type: string
         key: ddns_domain_key_secret
+        omitEmpty: true
       - name: DdnsDomainKeyAlgorithm
         type: SelectedMap
         key: ddns_domain_key_algorithm
+        omitEmpty: true
       - name: DdnsOverrideNoUpdate
         type: string
         key: ddns_override_no_update
+        omitEmpty: true
       - name: DdnsOverrideClientUpdate
         type: string
         key: ddns_override_client_update
+        omitEmpty: true
       - name: DdnsUpdateOnRenew
         type: string
         key: ddns_update_on_renew
+        omitEmpty: true
       - name: DdnsConflictResolutionMode
         type: SelectedMap
         key: ddns_conflict_resolution_mode
+        omitEmpty: true
       - name: Interface
         type: SelectedMap
         key: interface
@@ -310,39 +322,51 @@ resources:
       - name: DdnsForwardZone
         type: string
         key: ddns_forward_zone
+        omitEmpty: true
       - name: DdnsReverseZone
         type: string
         key: ddns_reverse_zone
+        omitEmpty: true
       - name: DdnsQualifyingSuffix
         type: string
         key: ddns_qualifying_suffix
+        omitEmpty: true
       - name: DdnsDnsServer
         type: string
         key: ddns_dns_server
+        omitEmpty: true
       - name: DdnsDnsPort
         type: string
         key: ddns_dns_port
+        omitEmpty: true
       - name: DdnsDomainKeyName
         type: string
         key: ddns_domain_key_name
+        omitEmpty: true
       - name: DdnsDomainKeySecret
         type: string
         key: ddns_domain_key_secret
+        omitEmpty: true
       - name: DdnsDomainKeyAlgorithm
         type: SelectedMap
         key: ddns_domain_key_algorithm
+        omitEmpty: true
       - name: DdnsOverrideNoUpdate
         type: string
         key: ddns_override_no_update
+        omitEmpty: true
       - name: DdnsOverrideClientUpdate
         type: string
         key: ddns_override_client_update
+        omitEmpty: true
       - name: DdnsUpdateOnRenew
         type: string
         key: ddns_update_on_renew
+        omitEmpty: true
       - name: DdnsConflictResolutionMode
         type: SelectedMap
         key: ddns_conflict_resolution_mode
+        omitEmpty: true
       - name: Description
         type: string
         key: description

@@ -45,18 +45,18 @@ type SubnetV4 struct {
 	Option                     api.SelectedMapList `json:"option"`
 	Allocator                  api.SelectedMap     `json:"allocator"`
 	PingCheck                  string              `json:"ping_check,omitempty"`
-	DdnsForwardZone            string              `json:"ddns_forward_zone"`
-	DdnsReverseZone            string              `json:"ddns_reverse_zone"`
-	DdnsQualifyingSuffix       string              `json:"ddns_qualifying_suffix"`
-	DdnsDnsServer              string              `json:"ddns_dns_server"`
-	DdnsDnsPort                string              `json:"ddns_dns_port"`
-	DdnsDomainKeyName          string              `json:"ddns_domain_key_name"`
-	DdnsDomainKeySecret        string              `json:"ddns_domain_key_secret"`
-	DdnsDomainKeyAlgorithm     api.SelectedMap     `json:"ddns_domain_key_algorithm"`
-	DdnsOverrideNoUpdate       string              `json:"ddns_override_no_update"`
-	DdnsOverrideClientUpdate   string              `json:"ddns_override_client_update"`
-	DdnsUpdateOnRenew          string              `json:"ddns_update_on_renew"`
-	DdnsConflictResolutionMode api.SelectedMap     `json:"ddns_conflict_resolution_mode"`
+	DdnsForwardZone            string              `json:"ddns_forward_zone,omitempty"`
+	DdnsReverseZone            string              `json:"ddns_reverse_zone,omitempty"`
+	DdnsQualifyingSuffix       string              `json:"ddns_qualifying_suffix,omitempty"`
+	DdnsDnsServer              string              `json:"ddns_dns_server,omitempty"`
+	DdnsDnsPort                string              `json:"ddns_dns_port,omitempty"`
+	DdnsDomainKeyName          string              `json:"ddns_domain_key_name,omitempty"`
+	DdnsDomainKeySecret        string              `json:"ddns_domain_key_secret,omitempty"`
+	DdnsDomainKeyAlgorithm     api.SelectedMap     `json:"ddns_domain_key_algorithm,omitempty"`
+	DdnsOverrideNoUpdate       string              `json:"ddns_override_no_update,omitempty"`
+	DdnsOverrideClientUpdate   string              `json:"ddns_override_client_update,omitempty"`
+	DdnsUpdateOnRenew          string              `json:"ddns_update_on_renew,omitempty"`
+	DdnsConflictResolutionMode api.SelectedMap     `json:"ddns_conflict_resolution_mode,omitempty"`
 	Interface                  api.SelectedMap     `json:"interface"`
 	MatchCode                  api.SelectedMap     `json:"match_code"`
 	MatchEncoding              api.SelectedMap     `json:"match_encoding"`
