@@ -60,7 +60,7 @@ jobs:
               "firewall": ["firewall"],
               "other":    ["api", "auth", "bind", "caddy", "captiveportal", "core", "cron", "dhcrelay", "diagnostics",
                            "dyndns", "haproxy", "interfaces", "kea", "mdnsrepeater", "monit", "openvpn",
-                           "quagga", "routes", "routing", "syslog", "trafficshaper", "trust", "unbound",
+                           "quagga", "redis", "routes", "routing", "syslog", "trafficshaper", "trust", "unbound",
                            "wireguard"],
           }
           # pkg/ directories that are infrastructure/generated — excluded from
