@@ -16,12 +16,16 @@ type ActionResult struct {
 }
 
 type DHCPv4General struct {
-	Enabled        string              `json:"enabled"`
-	ManualConfig   string              `json:"manual_config"`
-	Interfaces     api.SelectedMapList `json:"interfaces"`
-	ValidLifetime  string              `json:"valid_lifetime"`
-	FWRules        string              `json:"fwrules"`
-	DHCPSocketType api.SelectedMap     `json:"dhcp_socket_type"`
+	Enabled                     string              `json:"enabled"`
+	ManualConfig                string              `json:"manual_config"`
+	Interfaces                  api.SelectedMapList `json:"interfaces"`
+	ServiceSocketsMaxRetries    string              `json:"service_sockets_max_retries"`
+	ServiceSocketsRetryWaitTime string              `json:"service_sockets_retry_wait_time"`
+	ValidLifetime               string              `json:"valid_lifetime"`
+	DeclineProbationPeriod      string              `json:"decline_probation_period"`
+	FWRules                     string              `json:"fwrules"`
+	DHCPSocketType              api.SelectedMap     `json:"dhcp_socket_type"`
+	Compatibility               api.SelectedMapList `json:"compatibility"`
 }
 
 type DHCPv4Monad struct {
@@ -36,11 +40,15 @@ type DHCPv4Settings struct {
 }
 
 type DHCPv6General struct {
-	Enabled       string              `json:"enabled"`
-	ManualConfig  string              `json:"manual_config"`
-	Interfaces    api.SelectedMapList `json:"interfaces"`
-	ValidLifetime string              `json:"valid_lifetime"`
-	FWRules       string              `json:"fwrules"`
+	Enabled                     string              `json:"enabled"`
+	ManualConfig                string              `json:"manual_config"`
+	Interfaces                  api.SelectedMapList `json:"interfaces"`
+	ServiceSocketsMaxRetries    string              `json:"service_sockets_max_retries"`
+	ServiceSocketsRetryWaitTime string              `json:"service_sockets_retry_wait_time"`
+	ValidLifetime               string              `json:"valid_lifetime"`
+	DeclineProbationPeriod      string              `json:"decline_probation_period"`
+	MacSources                  api.SelectedMapList `json:"mac_sources,omitempty"`
+	FWRules                     string              `json:"fwrules"`
 }
 
 type DHCPv6Monad struct {
@@ -52,6 +60,21 @@ type DHCPv6Settings struct {
 	LeaseExpire  LeaseExpire   `json:"lexpire"`
 	HA           HA            `json:"ha"`
 	ThisHostname string        `json:"this_hostname"`
+}
+
+type DdnsGeneral struct {
+	Enabled      string `json:"enabled"`
+	ManualConfig string `json:"manual_config"`
+	ServerIp     string `json:"server_ip"`
+	ServerPort   string `json:"server_port"`
+}
+
+type DdnsMonad struct {
+	Ddns DdnsSettings `json:"ddns"`
+}
+
+type DdnsSettings struct {
+	General DdnsGeneral `json:"general"`
 }
 
 type HA struct {
@@ -165,6 +188,54 @@ func (c *Controller) SettingsDHCPv6Update(ctx context.Context, dhcpv6 *DHCPv6Set
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
 		return nil, fmt.Errorf("DHCPv6Update call failed: %w", err)
+	}
+	return result, nil
+}
+
+// SettingsDdnsGet executes the DdnsGet RPC call of the Settings controller
+func (c *Controller) SettingsDdnsGet(ctx context.Context) (*DdnsMonad, error) {
+
+	callParams := []string{}
+	queryParams := make(map[string]string)
+	bodyParams := make(map[string]interface{})
+
+	callOpts := api.RPCOpts{
+		BaseEndpoint:    "/kea/ddns/get",
+		Method:          "GET",
+		PathParameters:  callParams,
+		QueryParameters: queryParams,
+		BodyParameters:  bodyParams,
+	}
+
+	resultData := &DdnsMonad{}
+	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
+	if err != nil {
+		return nil, fmt.Errorf("DdnsGet call failed: %w", err)
+	}
+	return result, nil
+}
+
+// SettingsDdnsUpdate executes the DdnsUpdate RPC call of the Settings controller
+func (c *Controller) SettingsDdnsUpdate(ctx context.Context, ddns *DdnsSettings) (*Result, error) {
+
+	callParams := []string{}
+	queryParams := make(map[string]string)
+	bodyParams := make(map[string]interface{})
+
+	bodyParams["ddns"] = ddns
+
+	callOpts := api.RPCOpts{
+		BaseEndpoint:    "/kea/ddns/set",
+		Method:          "POST",
+		PathParameters:  callParams,
+		QueryParameters: queryParams,
+		BodyParameters:  bodyParams,
+	}
+
+	resultData := &Result{}
+	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
+	if err != nil {
+		return nil, fmt.Errorf("DdnsUpdate call failed: %w", err)
 	}
 	return result, nil
 }

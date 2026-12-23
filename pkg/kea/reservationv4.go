@@ -20,11 +20,15 @@ var ReservationV4Opts = api.ReqOpts{
 // Data structs
 
 type ReservationV4 struct {
-	Subnet      api.SelectedMap `json:"subnet"`
-	IpAddress   string          `json:"ip_address"`
-	HwAddress   string          `json:"hw_address"`
-	Hostname    string          `json:"hostname"`
-	Description string          `json:"description"`
+	Subnet      api.SelectedMap     `json:"subnet"`
+	IpAddress   string              `json:"ip_address"`
+	HwAddress   string              `json:"hw_address"`
+	Hostname    string              `json:"hostname"`
+	ClientId    string              `json:"client_id"`
+	NextServer  string              `json:"next_server"`
+	OptionData  OptionDataV4        `json:"option_data"`
+	Option      api.SelectedMapList `json:"option"`
+	Description string              `json:"description"`
 }
 
 // CRUD operations
