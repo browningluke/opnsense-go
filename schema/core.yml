@@ -146,6 +146,92 @@ rpc:
             optional: false
             type: string
         result_type: "ServiceActionResult"
+  # System > Firmware > Plugins. Install and remove only queue a background
+  # job: poll Running until "ready", then UpgradeStatus until "done", and
+  # check Info, since a failed job also ends in "done".
+  - name: Firmware
+    filename: firmware_package
+    rpc_calls:
+      - name: Install
+        endpoint: /core/firmware/install
+        method: POST
+        params:
+          - name: pkgName
+            optional: false
+            bodyParameter: false
+        result_type: FirmwareActionResult
+      - name: Remove
+        endpoint: /core/firmware/remove
+        method: POST
+        params:
+          - name: pkgName
+            optional: false
+            bodyParameter: false
+        result_type: FirmwareActionResult
+      - name: Running
+        endpoint: /core/firmware/running
+        method: GET
+        result_type: FirmwareRunningResult
+      - name: UpgradeStatus
+        endpoint: /core/firmware/upgradestatus
+        method: GET
+        result_type: FirmwareUpgradeStatusResult
+      - name: Info
+        endpoint: /core/firmware/info
+        method: GET
+        result_type: FirmwareInfo
+    customTypes:
+      FirmwareActionResult:
+      - name: Status
+        type: string
+        key: status
+      - name: MsgUuid
+        type: string
+        key: msg_uuid
+
+      # "ready" when no firmware job runs, "busy" otherwise.
+      FirmwareRunningResult:
+      - name: Status
+        type: string
+        key: status
+
+      # Status is "running", "done", "reboot" or "error"; Log is the output
+      # of the last job.
+      FirmwareUpgradeStatusResult:
+      - name: Status
+        type: string
+        key: status
+      - name: Log
+        type: string
+        key: log
+
+      FirmwareInfo:
+      - name: ProductVersion
+        type: string
+        key: product_version
+      - name: Plugin
+        type: "[]FirmwarePlugin"
+        key: plugin
+
+      FirmwarePlugin:
+      - name: Name
+        type: string
+        key: name
+      - name: Version
+        type: string
+        key: version
+      - name: Comment
+        type: string
+        key: comment
+      - name: Installed
+        type: string
+        key: installed
+      - name: Configured
+        type: string
+        key: configured
+      - name: Locked
+        type: string
+        key: locked
   - name: Hasync
     filename: hasync
     rpc_calls:
