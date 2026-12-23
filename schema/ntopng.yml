@@ -1,0 +1,45 @@
+---
+# os-ntopng plugin (model OPNsense/Ntopng/General), /api/ntopng/general/*
+name: ntopng
+rpc:
+  - name: General
+    filename: general
+    rpc_calls:
+      - name: Get
+        endpoint: /ntopng/general/get
+        method: GET
+        result_type: GeneralWrapper
+      - name: Set
+        endpoint: /ntopng/general/set
+        method: POST
+        params:
+          - name: general
+            optional: false
+            bodyParameter: false
+            customType: General
+        result_type: api.ActionResult
+    customTypes:
+      GeneralWrapper:
+      - name: General
+        type: General
+        key: general
+
+      General:
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: Interface
+        type: SelectedMapList
+        key: interface
+      - name: HttpPort
+        type: string
+        key: httpport
+      - name: HttpsPort
+        type: string
+        key: httpsport
+      - name: Cert
+        type: SelectedMap
+        key: cert
+      - name: DnsMode
+        type: SelectedMap
+        key: dnsmode
