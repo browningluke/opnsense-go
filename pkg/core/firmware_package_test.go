@@ -35,8 +35,11 @@ func TestFirmwarePackage(t *testing.T) {
 		t.Fatalf("FirmwareUpgradeStatus: %v", err)
 	}
 	info, err := c.FirmwareInfo(ctx)
-	if err != nil || info.ProductVersion == "" || len(info.Plugin) == 0 {
-		t.Fatalf("FirmwareInfo = version %q, %d plugins, %v", info.ProductVersion, len(info.Plugin), err)
+	if err != nil {
+		t.Fatalf("FirmwareInfo: %v", err)
+	}
+	if info.ProductVersion == "" || len(info.Plugin) == 0 {
+		t.Fatalf("FirmwareInfo = version %q, %d plugins", info.ProductVersion, len(info.Plugin))
 	}
 
 	// Installing needs the package mirror and an up-to-date core, which CI's stock image lacks.
