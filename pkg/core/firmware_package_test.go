@@ -34,14 +34,17 @@ func TestFirmwarePackage(t *testing.T) {
 	if _, err := c.FirmwareUpgradeStatus(ctx); err != nil {
 		t.Fatalf("FirmwareUpgradeStatus: %v", err)
 	}
-	info, err := c.FirmwareInfo(ctx)
-	if err != nil || info.ProductVersion == "" || len(info.Plugin) == 0 {
-		t.Fatalf("FirmwareInfo = version %q, %d plugins, %v", info.ProductVersion, len(info.Plugin), err)
-	}
-
-	// Installing needs the package mirror and an up-to-date core, which CI's stock image lacks.
+	// Info lists remote packages (pkg rquery against the mirror), and installing needs the
+	// mirror plus an up-to-date core. CI's runners reach the mirror only some of the time.
 	if os.Getenv("OPNSENSE_TEST_FIRMWARE_PLUGIN") != "1" {
-		t.Skip("OPNSENSE_TEST_FIRMWARE_PLUGIN=1 required for the install/remove round trip")
+		t.Skip("OPNSENSE_TEST_FIRMWARE_PLUGIN=1 required for the info check and the install/remove round trip")
+	}
+	info, err := c.FirmwareInfo(ctx)
+	if err != nil {
+		t.Fatalf("FirmwareInfo: %v", err)
+	}
+	if info.ProductVersion == "" || len(info.Plugin) == 0 {
+		t.Fatalf("FirmwareInfo = version %q, %d plugins", info.ProductVersion, len(info.Plugin))
 	}
 	if pluginInstalled(t, c, testPlugin) {
 		t.Fatalf("%s is already installed; remove it first", testPlugin)
