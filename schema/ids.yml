@@ -1,0 +1,75 @@
+---
+name: ids
+rpc:
+  # General settings singleton (Services > Intrusion Detection > Administration).
+  # Based on the Settings RPC in browningluke/opnsense-go#99 by @HarnessKaiber.
+  # Only the flat general fields; detect, eveLog and UpdateCron are left out,
+  # and OPNsense keeps fields that aren't posted.
+  - name: Settings
+    filename: settings
+    customTypes:
+      SettingsGeneral:
+        - name: Enabled
+          type: string
+          key: enabled
+        - name: Mode
+          type: SelectedMap
+          key: mode
+        - name: DivertListeners
+          type: string
+          key: divert_listeners
+        - name: Promisc
+          type: string
+          key: promisc
+        - name: Interfaces
+          type: SelectedMapList
+          key: interfaces
+        - name: HomeNet
+          type: SelectedMapList
+          key: homenet
+        - name: DefaultPacketSize
+          type: string
+          key: defaultPacketSize
+        - name: AlertLogrotate
+          type: SelectedMap
+          key: AlertLogrotate
+        - name: AlertSaveLogs
+          type: string
+          key: AlertSaveLogs
+        - name: MPMAlgo
+          type: SelectedMap
+          key: MPMAlgo
+        - name: Syslog
+          type: string
+          key: syslog
+        - name: SyslogEve
+          type: string
+          key: syslog_eve
+        - name: LogPayload
+          type: string
+          key: LogPayload
+        - name: Verbosity
+          type: SelectedMap
+          key: verbosity
+      SettingsBody:
+        - name: General
+          type: SettingsGeneral
+          key: general
+      SettingsWrapper:
+        - name: IDS
+          type: SettingsBody
+          key: ids
+    rpc_calls:
+      - name: Get
+        method: GET
+        endpoint: "/ids/settings/get"
+        result_type: SettingsWrapper
+      - name: Set
+        method: POST
+        endpoint: "/ids/settings/set"
+        params:
+          - name: ids
+            optional: false
+            bodyParameter: true
+            customType: SettingsBody
+        result_type: api.ActionResult
