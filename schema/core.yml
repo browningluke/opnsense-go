@@ -206,3 +206,55 @@ rpc:
       - name: SyncItems
         type: SelectedMapList
         key: syncitems
+  # System > Firmware > Settings. OPNsense ignores `plugins` on set, so it is left out.
+  - name: Firmware
+    filename: firmware_settings
+    rpc_calls:
+      - name: Get
+        endpoint: /core/firmware/get
+        method: GET
+        result_type: FirmwareSettingsWrapper
+      - name: Set
+        endpoint: /core/firmware/set
+        method: POST
+        params:
+          - name: firmware
+            optional: true
+            bodyParameter: false
+            customType: FirmwareSettings
+        result_type: FirmwareSetResult
+    customTypes:
+      FirmwareSettingsWrapper:
+      - name: Firmware
+        type: FirmwareSettings
+        key: firmware
+
+      FirmwareSettings:
+      - name: Mirror
+        type: string
+        key: mirror
+      - name: Flavour
+        type: string
+        key: flavour
+      - name: Type
+        type: string
+        key: type
+      - name: Subscription
+        type: string
+        key: subscription
+      - name: Reboot
+        type: string
+        key: reboot
+      - name: Aux
+        type: string
+        key: aux
+
+      # set answers {"status":"ok"}, or "failure" with the validation
+      # messages (a list of strings or of string lists, one entry per field).
+      FirmwareSetResult:
+      - name: Status
+        type: string
+        key: status
+      - name: StatusMsg
+        type: any
+        key: status_msg
