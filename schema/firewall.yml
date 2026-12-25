@@ -408,3 +408,37 @@ resources:
       - name: Description
         type: string
         key: description
+
+rpc:
+  # GeoIP settings (Firewall > Aliases > GeoIP settings): the "geoip" node of
+  # the Alias model, read with alias/get and written with alias/set, which keeps
+  # the aliases. Based on browningluke/opnsense-go#93 by @brennanneoh.
+  - name: AliasGeoIP
+    filename: alias_geoip
+    customTypes:
+      AliasGeoIP:
+        - name: URL
+          type: string
+          key: url
+      AliasGeoIPBody:
+        - name: GeoIP
+          type: AliasGeoIP
+          key: geoip
+      AliasGeoIPWrapper:
+        - name: Alias
+          type: AliasGeoIPBody
+          key: alias
+    rpc_calls:
+      - name: Get
+        method: GET
+        endpoint: "/firewall/alias/get"
+        result_type: AliasGeoIPWrapper
+      - name: Set
+        method: POST
+        endpoint: "/firewall/alias/set"
+        params:
+          - name: alias
+            optional: false
+            bodyParameter: true
+            customType: AliasGeoIPBody
+        result_type: api.ActionResult
