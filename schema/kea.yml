@@ -32,64 +32,85 @@ resources:
       - name: OptionData
         type: OptionDataV4
         key: option_data
+      # Fields added after v0.34 are pointers: nil leaves the value in
+      # OPNsense alone, so callers that don't set them keep it, while ""
+      # or [] still clears it.
       - name: Option
-        type: SelectedMapList
+        type: "*api.SelectedMapList"
         key: option
+        omitEmpty: true
       - name: Allocator
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: allocator
+        omitEmpty: true
       - name: PingCheck
         type: string
         key: ping_check
         omitEmpty: true
       - name: DdnsForwardZone
-        type: string
+        type: "*string"
         key: ddns_forward_zone
+        omitEmpty: true
       - name: DdnsReverseZone
-        type: string
+        type: "*string"
         key: ddns_reverse_zone
+        omitEmpty: true
       - name: DdnsQualifyingSuffix
-        type: string
+        type: "*string"
         key: ddns_qualifying_suffix
+        omitEmpty: true
       - name: DdnsDnsServer
-        type: string
+        type: "*string"
         key: ddns_dns_server
+        omitEmpty: true
       - name: DdnsDnsPort
-        type: string
+        type: "*string"
         key: ddns_dns_port
+        omitEmpty: true
       - name: DdnsDomainKeyName
-        type: string
+        type: "*string"
         key: ddns_domain_key_name
+        omitEmpty: true
       - name: DdnsDomainKeySecret
-        type: string
+        type: "*string"
         key: ddns_domain_key_secret
+        omitEmpty: true
       - name: DdnsDomainKeyAlgorithm
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: ddns_domain_key_algorithm
+        omitEmpty: true
       - name: DdnsOverrideNoUpdate
-        type: string
+        type: "*string"
         key: ddns_override_no_update
+        omitEmpty: true
       - name: DdnsOverrideClientUpdate
-        type: string
+        type: "*string"
         key: ddns_override_client_update
+        omitEmpty: true
       - name: DdnsUpdateOnRenew
-        type: string
+        type: "*string"
         key: ddns_update_on_renew
+        omitEmpty: true
       - name: DdnsConflictResolutionMode
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: ddns_conflict_resolution_mode
+        omitEmpty: true
       - name: Interface
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: interface
+        omitEmpty: true
       - name: MatchCode
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: match_code
+        omitEmpty: true
       - name: MatchEncoding
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: match_encoding
+        omitEmpty: true
       - name: MatchData
-        type: string
+        type: "*string"
         key: match_data
+        omitEmpty: true
       - name: SubnetId
         type: string
         key: subnet_id
@@ -127,14 +148,17 @@ resources:
           type: string
           key: boot_file_name
         - name: ClasslessStaticRoute
-          type: string
+          type: "*string"
           key: classless_static_route
+          omitEmpty: true
         - name: V6OnlyPreferred
-          type: string
+          type: "*string"
           key: v6_only_preferred
+          omitEmpty: true
         - name: V4Dnr
-          type: string
+          type: "*string"
           key: v4_dnr
+          omitEmpty: true
   - name: ReservationV4
     filename: reservationv4
     monad: reservation
@@ -157,17 +181,21 @@ resources:
         type: string
         key: hostname
       - name: ClientId
-        type: string
+        type: "*string"
         key: client_id
+        omitEmpty: true
       - name: NextServer
-        type: string
+        type: "*string"
         key: next_server
+        omitEmpty: true
       - name: OptionData
-        type: OptionDataV4
+        type: "*OptionDataV4"
         key: option_data
+        omitEmpty: true
       - name: Option
-        type: SelectedMapList
+        type: "*api.SelectedMapList"
         key: option
+        omitEmpty: true
       - name: Description
         type: string
         key: description
@@ -302,47 +330,61 @@ resources:
         key: subnet_id
         omitEmpty: true
       - name: ValidLifetime
-        type: string
+        type: "*string"
         key: valid_lifetime
+        omitEmpty: true
       - name: Option
-        type: SelectedMapList
+        type: "*api.SelectedMapList"
         key: option
+        omitEmpty: true
       - name: DdnsForwardZone
-        type: string
+        type: "*string"
         key: ddns_forward_zone
+        omitEmpty: true
       - name: DdnsReverseZone
-        type: string
+        type: "*string"
         key: ddns_reverse_zone
+        omitEmpty: true
       - name: DdnsQualifyingSuffix
-        type: string
+        type: "*string"
         key: ddns_qualifying_suffix
+        omitEmpty: true
       - name: DdnsDnsServer
-        type: string
+        type: "*string"
         key: ddns_dns_server
+        omitEmpty: true
       - name: DdnsDnsPort
-        type: string
+        type: "*string"
         key: ddns_dns_port
+        omitEmpty: true
       - name: DdnsDomainKeyName
-        type: string
+        type: "*string"
         key: ddns_domain_key_name
+        omitEmpty: true
       - name: DdnsDomainKeySecret
-        type: string
+        type: "*string"
         key: ddns_domain_key_secret
+        omitEmpty: true
       - name: DdnsDomainKeyAlgorithm
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: ddns_domain_key_algorithm
+        omitEmpty: true
       - name: DdnsOverrideNoUpdate
-        type: string
+        type: "*string"
         key: ddns_override_no_update
+        omitEmpty: true
       - name: DdnsOverrideClientUpdate
-        type: string
+        type: "*string"
         key: ddns_override_client_update
+        omitEmpty: true
       - name: DdnsUpdateOnRenew
-        type: string
+        type: "*string"
         key: ddns_update_on_renew
+        omitEmpty: true
       - name: DdnsConflictResolutionMode
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: ddns_conflict_resolution_mode
+        omitEmpty: true
       - name: Description
         type: string
         key: description
@@ -355,8 +397,9 @@ resources:
           type: SelectedMapListOrdered
           key: domain_search
         - name: V6Dnr
-          type: string
+          type: "*string"
           key: v6_dnr
+          omitEmpty: true
   - name: ReservationV6
     filename: reservationv6
     monad: reservation
@@ -382,14 +425,17 @@ resources:
         type: SelectedMapListOrdered
         key: domain_search
       - name: Prefix
-        type: string
+        type: "*string"
         key: prefix
+        omitEmpty: true
       - name: HwAddress
-        type: string
+        type: "*string"
         key: hw_address
+        omitEmpty: true
       - name: Option
-        type: SelectedMapList
+        type: "*api.SelectedMapList"
         key: option
+        omitEmpty: true
       - name: Description
         type: string
         key: description
@@ -530,7 +576,6 @@ rpc:
         - name: MacSources
           type: SelectedMapList
           key: mac_sources
-          omitEmpty: true
         - name: FWRules
           type: string
           key: fwrules

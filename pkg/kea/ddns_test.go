@@ -74,18 +74,18 @@ func TestSubnetV4Ddns(t *testing.T) {
 		Pools:                      "192.168.201.100 - 192.168.201.200",
 		MatchClientId:              "1",
 		OptionDataAutoCollect:      "0",
-		DdnsForwardZone:            "test.example.com",
-		DdnsReverseZone:            "201.168.192.in-addr.arpa",
-		DdnsQualifyingSuffix:       "test.example.com",
-		DdnsDnsServer:              "127.0.0.1",
-		DdnsDnsPort:                "53530",
-		DdnsDomainKeyName:          "test-key",
-		DdnsDomainKeySecret:        "c2VjcmV0LXNlY3JldC1zZWNyZXQ=",
-		DdnsDomainKeyAlgorithm:     api.SelectedMap("hmac-sha512"),
-		DdnsOverrideNoUpdate:       "1",
-		DdnsOverrideClientUpdate:   "1",
-		DdnsUpdateOnRenew:          "0",
-		DdnsConflictResolutionMode: api.SelectedMap("no-check-with-dhcid"),
+		DdnsForwardZone:            ptr("test.example.com"),
+		DdnsReverseZone:            ptr("201.168.192.in-addr.arpa"),
+		DdnsQualifyingSuffix:       ptr("test.example.com"),
+		DdnsDnsServer:              ptr("127.0.0.1"),
+		DdnsDnsPort:                ptr("53530"),
+		DdnsDomainKeyName:          ptr("test-key"),
+		DdnsDomainKeySecret:        ptr("c2VjcmV0LXNlY3JldC1zZWNyZXQ="),
+		DdnsDomainKeyAlgorithm:     ptr(api.SelectedMap("hmac-sha512")),
+		DdnsOverrideNoUpdate:       ptr("1"),
+		DdnsOverrideClientUpdate:   ptr("1"),
+		DdnsUpdateOnRenew:          ptr("0"),
+		DdnsConflictResolutionMode: ptr(api.SelectedMap("no-check-with-dhcid")),
 		Description:                "Test Kea DHCPv4 Subnet DDNS",
 	}
 
@@ -105,18 +105,18 @@ func TestSubnetV4Ddns(t *testing.T) {
 	}
 
 	checks := map[string][2]string{
-		"ddns_forward_zone":             {got.DdnsForwardZone, subnet.DdnsForwardZone},
-		"ddns_reverse_zone":             {got.DdnsReverseZone, subnet.DdnsReverseZone},
-		"ddns_qualifying_suffix":        {got.DdnsQualifyingSuffix, subnet.DdnsQualifyingSuffix},
-		"ddns_dns_server":               {got.DdnsDnsServer, subnet.DdnsDnsServer},
-		"ddns_dns_port":                 {got.DdnsDnsPort, subnet.DdnsDnsPort},
-		"ddns_domain_key_name":          {got.DdnsDomainKeyName, subnet.DdnsDomainKeyName},
-		"ddns_domain_key_secret":        {got.DdnsDomainKeySecret, subnet.DdnsDomainKeySecret},
-		"ddns_domain_key_algorithm":     {string(got.DdnsDomainKeyAlgorithm), string(subnet.DdnsDomainKeyAlgorithm)},
-		"ddns_override_no_update":       {got.DdnsOverrideNoUpdate, subnet.DdnsOverrideNoUpdate},
-		"ddns_override_client_update":   {got.DdnsOverrideClientUpdate, subnet.DdnsOverrideClientUpdate},
-		"ddns_update_on_renew":          {got.DdnsUpdateOnRenew, subnet.DdnsUpdateOnRenew},
-		"ddns_conflict_resolution_mode": {string(got.DdnsConflictResolutionMode), string(subnet.DdnsConflictResolutionMode)},
+		"ddns_forward_zone":             {deref(got.DdnsForwardZone), deref(subnet.DdnsForwardZone)},
+		"ddns_reverse_zone":             {deref(got.DdnsReverseZone), deref(subnet.DdnsReverseZone)},
+		"ddns_qualifying_suffix":        {deref(got.DdnsQualifyingSuffix), deref(subnet.DdnsQualifyingSuffix)},
+		"ddns_dns_server":               {deref(got.DdnsDnsServer), deref(subnet.DdnsDnsServer)},
+		"ddns_dns_port":                 {deref(got.DdnsDnsPort), deref(subnet.DdnsDnsPort)},
+		"ddns_domain_key_name":          {deref(got.DdnsDomainKeyName), deref(subnet.DdnsDomainKeyName)},
+		"ddns_domain_key_secret":        {deref(got.DdnsDomainKeySecret), deref(subnet.DdnsDomainKeySecret)},
+		"ddns_domain_key_algorithm":     {string(deref(got.DdnsDomainKeyAlgorithm)), string(deref(subnet.DdnsDomainKeyAlgorithm))},
+		"ddns_override_no_update":       {deref(got.DdnsOverrideNoUpdate), deref(subnet.DdnsOverrideNoUpdate)},
+		"ddns_override_client_update":   {deref(got.DdnsOverrideClientUpdate), deref(subnet.DdnsOverrideClientUpdate)},
+		"ddns_update_on_renew":          {deref(got.DdnsUpdateOnRenew), deref(subnet.DdnsUpdateOnRenew)},
+		"ddns_conflict_resolution_mode": {string(deref(got.DdnsConflictResolutionMode)), string(deref(subnet.DdnsConflictResolutionMode))},
 	}
 	for field, v := range checks {
 		if v[0] != v[1] {
@@ -124,16 +124,31 @@ func TestSubnetV4Ddns(t *testing.T) {
 		}
 	}
 
+	// Older callers leave the new fields nil: an update must keep them.
+	if err := controller.UpdateSubnetV4(ctx, key, &SubnetV4{
+		Subnet:                subnet.Subnet,
+		Pools:                 subnet.Pools,
+		MatchClientId:         subnet.MatchClientId,
+		OptionDataAutoCollect: subnet.OptionDataAutoCollect,
+		Description:           "Test Kea DHCPv4 Subnet DDNS (old caller)",
+	}); err != nil {
+		t.Fatalf("Failed to update SubnetV4 without DDNS fields: %v", err)
+	}
+	got, err = controller.GetSubnetV4(ctx, key)
+	if err != nil {
+		t.Fatalf("Failed to get SubnetV4 after update: %v", err)
+	}
+	if deref(got.DdnsQualifyingSuffix) != "test.example.com" || deref(got.DdnsDomainKeySecret) == "" {
+		t.Errorf("an update without DDNS fields cleared them: %+v", got)
+	}
+
 	// Clearing the DDNS settings must round-trip as empty values.
-	subnet.DdnsForwardZone = ""
-	subnet.DdnsReverseZone = ""
-	subnet.DdnsQualifyingSuffix = ""
-	subnet.DdnsDnsServer = ""
-	subnet.DdnsDnsPort = ""
-	subnet.DdnsDomainKeyName = ""
-	subnet.DdnsDomainKeySecret = ""
-	subnet.DdnsDomainKeyAlgorithm = ""
-	subnet.DdnsConflictResolutionMode = ""
+	for _, f := range []**string{&subnet.DdnsForwardZone, &subnet.DdnsReverseZone, &subnet.DdnsQualifyingSuffix, &subnet.DdnsDnsServer,
+		&subnet.DdnsDnsPort, &subnet.DdnsDomainKeyName, &subnet.DdnsDomainKeySecret} {
+		*f = ptr("")
+	}
+	subnet.DdnsDomainKeyAlgorithm = ptr(api.SelectedMap(""))
+	subnet.DdnsConflictResolutionMode = ptr(api.SelectedMap(""))
 	if err := controller.UpdateSubnetV4(ctx, key, subnet); err != nil {
 		t.Fatalf("Failed to update SubnetV4: %v", err)
 	}
@@ -141,7 +156,17 @@ func TestSubnetV4Ddns(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get SubnetV4 after update: %v", err)
 	}
-	if got.DdnsForwardZone != "" || got.DdnsDomainKeySecret != "" || got.DdnsConflictResolutionMode != "" {
+	if deref(got.DdnsForwardZone) != "" || deref(got.DdnsDomainKeySecret) != "" || deref(got.DdnsConflictResolutionMode) != "" {
 		t.Errorf("DDNS fields not cleared: %+v", got)
 	}
+}
+
+func ptr[T any](v T) *T { return &v }
+
+func deref[T any](p *T) T {
+	var zero T
+	if p == nil {
+		return zero
+	}
+	return *p
 }

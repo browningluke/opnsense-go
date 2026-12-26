@@ -18,7 +18,7 @@ func TestSubnetV6AutoCollect(t *testing.T) {
 	subnet := &SubnetV6{
 		Subnet:                "fd00:201::/64",
 		Interface:             api.SelectedMap("wan"),
-		OptionData:            OptionDataV6{DomainNameServers: api.SelectedMapList{}, DomainSearch: api.SelectedMapList{}},
+		OptionData:            OptionDataV6{DomainNameServers: api.SelectedMapList{}, DomainSearch: api.SelectedMapListOrdered{}},
 		DynamicPrefix:         "0",
 		OptionDataAutoCollect: "1",
 		Description:           "Test Kea DHCPv6 autocollect",
@@ -42,10 +42,10 @@ func TestSubnetV6AutoCollect(t *testing.T) {
 	}
 
 	// Lifetime and dynamic DNS fields.
-	subnet.ValidLifetime = "3600"
-	subnet.DdnsForwardZone = "v6.example.com."
-	subnet.DdnsDnsServer = "127.0.0.1"
-	subnet.DdnsUpdateOnRenew = "1"
+	subnet.ValidLifetime = ptr("3600")
+	subnet.DdnsForwardZone = ptr("v6.example.com.")
+	subnet.DdnsDnsServer = ptr("127.0.0.1")
+	subnet.DdnsUpdateOnRenew = ptr("1")
 	if err := controller.UpdateSubnetV6(ctx, key, subnet); err != nil {
 		t.Fatalf("Failed to update SubnetV6: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestSubnetV6AutoCollect(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get updated SubnetV6: %v", err)
 	}
-	if got.ValidLifetime != "3600" || got.DdnsForwardZone != "v6.example.com." || got.DdnsUpdateOnRenew != "1" || got.SubnetId == "" {
+	if deref(got.ValidLifetime) != "3600" || deref(got.DdnsForwardZone) != "v6.example.com." || deref(got.DdnsUpdateOnRenew) != "1" || got.SubnetId == "" {
 		t.Fatalf("SubnetV6 lifetime/ddns not updated: %+v", got)
 	}
 }

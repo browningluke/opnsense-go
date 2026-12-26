@@ -47,9 +47,9 @@ func TestOptionV4(t *testing.T) {
 			Routers:           api.SelectedMapList{"192.168.202.1"},
 			NtpServers:        api.SelectedMapList{},
 			TimeServers:       api.SelectedMapList{},
-			DomainSearch:      api.SelectedMapList{},
+			DomainSearch:      api.SelectedMapListOrdered{},
 		},
-		Option:      api.SelectedMapList{key},
+		Option:      &api.SelectedMapList{key},
 		Description: "Test subnet for OptionV4",
 	}
 	subnetKey, err := controller.AddSubnetV4(ctx, subnet)
@@ -65,7 +65,7 @@ func TestOptionV4(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get SubnetV4: %v", err)
 	}
-	if len(gotSubnet.Option) != 1 || gotSubnet.Option[0] != key {
+	if gotSubnet.Option == nil || len(*gotSubnet.Option) != 1 || (*gotSubnet.Option)[0] != key {
 		t.Fatalf("SubnetV4 option reference does not match: got %v, want [%s]", gotSubnet.Option, key)
 	}
 
@@ -74,14 +74,14 @@ func TestOptionV4(t *testing.T) {
 		Subnet:     api.SelectedMap(subnetKey),
 		IpAddress:  "192.168.202.10",
 		HwAddress:  "aa:bb:cc:dd:ee:10",
-		Option:     api.SelectedMapList{key},
-		NextServer: "192.168.202.1",
-		OptionData: OptionDataV4{
+		Option:     &api.SelectedMapList{key},
+		NextServer: ptr("192.168.202.1"),
+		OptionData: &OptionDataV4{
 			DomainNameServers: api.SelectedMapList{"192.168.202.53"},
 			Routers:           api.SelectedMapList{},
 			NtpServers:        api.SelectedMapList{},
 			TimeServers:       api.SelectedMapList{},
-			DomainSearch:      api.SelectedMapList{},
+			DomainSearch:      api.SelectedMapListOrdered{},
 		},
 		Description: "Test reservation for OptionV4",
 	}
@@ -98,16 +98,16 @@ func TestOptionV4(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get ReservationV4: %v", err)
 	}
-	if len(gotReservation.Option) != 1 || gotReservation.Option[0] != key {
+	if gotReservation.Option == nil || len(*gotReservation.Option) != 1 || (*gotReservation.Option)[0] != key {
 		t.Fatalf("ReservationV4 option reference does not match: got %v, want [%s]", gotReservation.Option, key)
 	}
-	if gotReservation.NextServer != "192.168.202.1" || len(gotReservation.OptionData.DomainNameServers) != 1 {
+	if deref(gotReservation.NextServer) != "192.168.202.1" || gotReservation.OptionData == nil || len(gotReservation.OptionData.DomainNameServers) != 1 {
 		t.Fatalf("ReservationV4 next server/option data do not match: %+v", gotReservation)
 	}
 
 	// 26.7.11+ accepts a client ID or a MAC address, not both: switch to the client ID.
 	reservation.HwAddress = ""
-	reservation.ClientId = "01:aa:bb:cc:dd:ee:10"
+	reservation.ClientId = ptr("01:aa:bb:cc:dd:ee:10")
 	if err := controller.UpdateReservationV4(ctx, reservationKey, reservation); err != nil {
 		t.Fatalf("Failed to update ReservationV4 to a client ID: %v", err)
 	}
@@ -115,12 +115,12 @@ func TestOptionV4(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get ReservationV4: %v", err)
 	}
-	if gotReservation.ClientId != "01:aa:bb:cc:dd:ee:10" || gotReservation.HwAddress != "" {
+	if deref(gotReservation.ClientId) != "01:aa:bb:cc:dd:ee:10" || gotReservation.HwAddress != "" {
 		t.Fatalf("ReservationV4 client ID does not match: %+v", gotReservation)
 	}
 
 	// Allocator and ping check round-trip on the same subnet.
-	subnet.Allocator = "random"
+	subnet.Allocator = ptr(api.SelectedMap("random"))
 	subnet.PingCheck = "1"
 	if err := controller.UpdateSubnetV4(ctx, subnetKey, subnet); err != nil {
 		t.Fatalf("Failed to update SubnetV4: %v", err)
@@ -129,17 +129,17 @@ func TestOptionV4(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get updated SubnetV4: %v", err)
 	}
-	if gotSubnet.Allocator != "random" || gotSubnet.PingCheck != "1" {
+	if deref(gotSubnet.Allocator) != "random" || gotSubnet.PingCheck != "1" {
 		t.Fatalf("SubnetV4 allocator/ping_check not updated: %+v", gotSubnet)
 	}
 
 	// Lifetime, client class match and the newer option data fields.
 	subnet.ValidLifetime = "7200"
-	subnet.MatchCode = "60"
-	subnet.MatchEncoding = "string"
-	subnet.MatchData = "ubnt"
-	subnet.OptionData.ClasslessStaticRoute = "10.10.0.0/16 - 192.168.202.1"
-	subnet.OptionData.V6OnlyPreferred = "300"
+	subnet.MatchCode = ptr(api.SelectedMap("60"))
+	subnet.MatchEncoding = ptr(api.SelectedMap("string"))
+	subnet.MatchData = ptr("ubnt")
+	subnet.OptionData.ClasslessStaticRoute = ptr("10.10.0.0/16 - 192.168.202.1")
+	subnet.OptionData.V6OnlyPreferred = ptr("300")
 	if err := controller.UpdateSubnetV4(ctx, subnetKey, subnet); err != nil {
 		t.Fatalf("Failed to update SubnetV4 (lifetime/match): %v", err)
 	}
@@ -147,8 +147,8 @@ func TestOptionV4(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get updated SubnetV4: %v", err)
 	}
-	if gotSubnet.ValidLifetime != "7200" || gotSubnet.MatchCode != "60" || gotSubnet.MatchData != "ubnt" ||
-		gotSubnet.OptionData.ClasslessStaticRoute == "" || gotSubnet.OptionData.V6OnlyPreferred != "300" || gotSubnet.SubnetId == "" {
+	if gotSubnet.ValidLifetime != "7200" || deref(gotSubnet.MatchCode) != "60" || deref(gotSubnet.MatchData) != "ubnt" ||
+		deref(gotSubnet.OptionData.ClasslessStaticRoute) == "" || deref(gotSubnet.OptionData.V6OnlyPreferred) != "300" || gotSubnet.SubnetId == "" {
 		t.Fatalf("SubnetV4 lifetime/match/option data not updated: %+v", gotSubnet)
 	}
 

@@ -47,7 +47,7 @@ type DHCPv6General struct {
 	ServiceSocketsRetryWaitTime string              `json:"service_sockets_retry_wait_time"`
 	ValidLifetime               string              `json:"valid_lifetime"`
 	DeclineProbationPeriod      string              `json:"decline_probation_period"`
-	MacSources                  api.SelectedMapList `json:"mac_sources,omitempty"`
+	MacSources                  api.SelectedMapList `json:"mac_sources"`
 	FWRules                     string              `json:"fwrules"`
 }
 

@@ -42,9 +42,9 @@ func TestOptionV6(t *testing.T) {
 	subnet := &SubnetV6{
 		Subnet:        "fd00:202::/64",
 		Interface:     api.SelectedMap("wan"),
-		OptionData:    OptionDataV6{DomainNameServers: api.SelectedMapList{}, DomainSearch: api.SelectedMapList{}},
+		OptionData:    OptionDataV6{DomainNameServers: api.SelectedMapList{}, DomainSearch: api.SelectedMapListOrdered{}},
 		DynamicPrefix: "0",
-		Option:        api.SelectedMapList{key},
+		Option:        &api.SelectedMapList{key},
 		Description:   "Test subnet for OptionV6",
 	}
 	subnetKey, err := controller.AddSubnetV6(ctx, subnet)
@@ -60,7 +60,7 @@ func TestOptionV6(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get SubnetV6: %v", err)
 	}
-	if len(gotSubnet.Option) != 1 || gotSubnet.Option[0] != key {
+	if gotSubnet.Option == nil || len(*gotSubnet.Option) != 1 || (*gotSubnet.Option)[0] != key {
 		t.Fatalf("SubnetV6 option reference does not match: got %v, want [%s]", gotSubnet.Option, key)
 	}
 
@@ -69,7 +69,7 @@ func TestOptionV6(t *testing.T) {
 		Subnet:      api.SelectedMap(subnetKey),
 		IpAddress:   "fd00:202::10",
 		DUID:        "00:01:00:01:2a:2b:2c:2d:aa:bb:cc:dd:ee:10",
-		Option:      api.SelectedMapList{key},
+		Option:      &api.SelectedMapList{key},
 		Description: "Test reservation for OptionV6",
 	}
 	reservationKey, err := controller.AddReservationV6(ctx, reservation)
@@ -85,7 +85,7 @@ func TestOptionV6(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get ReservationV6: %v", err)
 	}
-	if len(gotReservation.Option) != 1 || gotReservation.Option[0] != key {
+	if gotReservation.Option == nil || len(*gotReservation.Option) != 1 || (*gotReservation.Option)[0] != key {
 		t.Fatalf("ReservationV6 option reference does not match: got %v, want [%s]", gotReservation.Option, key)
 	}
 
