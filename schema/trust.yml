@@ -243,6 +243,10 @@ rpc:
         - name: Status
           type: string
           key: status
+        - name: Validations
+          type: map[string]string
+          key: validations
+          omitEmpty: true
     rpc_calls:
       - name: Get
         method: GET
@@ -260,4 +264,84 @@ rpc:
       - name: Reconfigure
         method: POST
         endpoint: "/trust/settings/reconfigure"
+        result_type: ActionResult
+  # One CRL per CA, keyed by the CA's refid. ActionResult comes from Settings.
+  - name: Crl
+    filename: crl
+    customTypes:
+      CrlMonad:
+        - name: Crl
+          type: Crl
+          key: crl
+      Crl:
+        - name: CaRef
+          type: string
+          key: caref
+          omitEmpty: true
+        - name: Description
+          type: string
+          key: descr
+        - name: Method
+          type: SelectedMap
+          key: crlmethod
+        - name: Text
+          type: string
+          key: text
+          omitEmpty: true
+        - name: Serial
+          type: string
+          key: serial
+          omitEmpty: true
+        - name: Lifetime
+          type: string
+          key: lifetime
+        - name: RevokedReason0
+          type: SelectedMapList
+          key: revoked_reason_0
+        - name: RevokedReason1
+          type: SelectedMapList
+          key: revoked_reason_1
+        - name: RevokedReason2
+          type: SelectedMapList
+          key: revoked_reason_2
+        - name: RevokedReason3
+          type: SelectedMapList
+          key: revoked_reason_3
+        - name: RevokedReason4
+          type: SelectedMapList
+          key: revoked_reason_4
+        - name: RevokedReason5
+          type: SelectedMapList
+          key: revoked_reason_5
+        - name: RevokedReason6
+          type: SelectedMapList
+          key: revoked_reason_6
+    rpc_calls:
+      - name: Get
+        method: GET
+        endpoint: "/trust/crl/get"
+        params:
+          - name: caref
+            optional: false
+            bodyParameter: false
+        result_type: CrlMonad
+      - name: Set
+        method: POST
+        endpoint: "/trust/crl/set"
+        params:
+          - name: caref
+            optional: false
+            bodyParameter: false
+          - name: crl
+            optional: false
+            bodyParameter: true
+            customType: Crl
+        result_type: ActionResult
+      - name: Del
+        method: POST
+        endpoint: "/trust/crl/del"
+        params:
+          - name: caref
+            optional: false
+            bodyParameter: false
         result_type: ActionResult
