@@ -34,9 +34,9 @@ func TestSettings(t *testing.T) {
 	orig := respGet.Settings
 	updated := orig
 	updated.Dhcp6RaTimeout = "11"
-	respSet, err := controller.SettingsUpdate(ctx, &updated)
+	respSet, err := controller.SettingsSet(ctx, &updated)
 	if err != nil {
-		t.Fatalf("SettingsUpdate failed: %v", err)
+		t.Fatalf("SettingsSet failed: %v", err)
 	}
 	if respSet.Result != "saved" {
 		t.Fatalf("Expected result 'saved', got %q", respSet.Result)
@@ -50,8 +50,8 @@ func TestSettings(t *testing.T) {
 		t.Fatalf("dhcp6_ratimeout not updated; got %q, want %q", respGet.Settings.Dhcp6RaTimeout, "11")
 	}
 
-	if _, err := controller.SettingsUpdate(ctx, &orig); err != nil {
-		t.Fatalf("SettingsUpdate (restore) failed: %v", err)
+	if _, err := controller.SettingsSet(ctx, &orig); err != nil {
+		t.Fatalf("SettingsSet (restore) failed: %v", err)
 	}
 	respGet, err = controller.SettingsGet(ctx)
 	if err != nil {

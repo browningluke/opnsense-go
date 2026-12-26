@@ -23,20 +23,12 @@ type GlobalSettings struct {
 	Dhcp6RaTimeout                string          `json:"dhcp6_ratimeout"`
 }
 
-type SettingsActionResult struct {
-	Status string `json:"status"`
-}
-
-type SettingsMonad struct {
+type SettingsWrapper struct {
 	Settings GlobalSettings `json:"settings"`
 }
 
-type SettingsResult struct {
-	Result string `json:"result"`
-}
-
 // SettingsGet executes the Get RPC call of the Settings controller
-func (c *Controller) SettingsGet(ctx context.Context) (*SettingsMonad, error) {
+func (c *Controller) SettingsGet(ctx context.Context) (*SettingsWrapper, error) {
 
 	callParams := []string{}
 	queryParams := make(map[string]string)
@@ -50,7 +42,7 @@ func (c *Controller) SettingsGet(ctx context.Context) (*SettingsMonad, error) {
 		BodyParameters:  bodyParams,
 	}
 
-	resultData := &SettingsMonad{}
+	resultData := &SettingsWrapper{}
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
 		return nil, fmt.Errorf("Get call failed: %w", err)
@@ -58,8 +50,8 @@ func (c *Controller) SettingsGet(ctx context.Context) (*SettingsMonad, error) {
 	return result, nil
 }
 
-// SettingsUpdate executes the Update RPC call of the Settings controller
-func (c *Controller) SettingsUpdate(ctx context.Context, settings *GlobalSettings) (*SettingsResult, error) {
+// SettingsSet executes the Set RPC call of the Settings controller
+func (c *Controller) SettingsSet(ctx context.Context, settings *GlobalSettings) (*api.ActionResult, error) {
 
 	callParams := []string{}
 	queryParams := make(map[string]string)
@@ -75,33 +67,10 @@ func (c *Controller) SettingsUpdate(ctx context.Context, settings *GlobalSetting
 		BodyParameters:  bodyParams,
 	}
 
-	resultData := &SettingsResult{}
+	resultData := &api.ActionResult{}
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
-		return nil, fmt.Errorf("Update call failed: %w", err)
-	}
-	return result, nil
-}
-
-// SettingsReconfigure executes the Reconfigure RPC call of the Settings controller
-func (c *Controller) SettingsReconfigure(ctx context.Context) (*SettingsActionResult, error) {
-
-	callParams := []string{}
-	queryParams := make(map[string]string)
-	bodyParams := make(map[string]interface{})
-
-	callOpts := api.RPCOpts{
-		BaseEndpoint:    "/interfaces/settings/reconfigure",
-		Method:          "POST",
-		PathParameters:  callParams,
-		QueryParameters: queryParams,
-		BodyParameters:  bodyParams,
-	}
-
-	resultData := &SettingsActionResult{}
-	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
-	if err != nil {
-		return nil, fmt.Errorf("Reconfigure call failed: %w", err)
+		return nil, fmt.Errorf("Set call failed: %w", err)
 	}
 	return result, nil
 }

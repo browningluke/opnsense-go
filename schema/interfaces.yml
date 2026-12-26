@@ -1351,11 +1351,11 @@ rpc:
         result_type: "InterfacesInfoResponse"
 
   # Global interface settings (model OPNsense/Interfaces/Settings, Interfaces > Settings).
-  # Reconfigure runs pluginctl -c networking_reload.
+  # Apply with POST /interfaces/settings/reconfigure (api.Client.ReconfigureService).
   - name: "Settings"
     filename: settings
     customTypes:
-      SettingsMonad:
+      SettingsWrapper:
         - name: Settings
           type: GlobalSettings
           key: settings
@@ -1387,20 +1387,12 @@ rpc:
         - name: Dhcp6RaTimeout
           type: string
           key: dhcp6_ratimeout
-      SettingsResult:
-        - name: Result
-          type: string
-          key: result
-      SettingsActionResult:
-        - name: Status
-          type: string
-          key: status
     rpc_calls:
       - name: "Get"
         method: "GET"
         endpoint: "/interfaces/settings/get"
-        result_type: "SettingsMonad"
-      - name: "Update"
+        result_type: "SettingsWrapper"
+      - name: "Set"
         method: "POST"
         endpoint: "/interfaces/settings/set"
         params:
@@ -1408,8 +1400,4 @@ rpc:
             optional: false
             bodyParameter: true
             customType: "GlobalSettings"
-        result_type: "SettingsResult"
-      - name: "Reconfigure"
-        method: "POST"
-        endpoint: "/interfaces/settings/reconfigure"
-        result_type: "SettingsActionResult"
+        result_type: "api.ActionResult"
