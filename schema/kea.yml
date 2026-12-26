@@ -32,6 +32,89 @@ resources:
       - name: OptionData
         type: OptionDataV4
         key: option_data
+      # Fields added after v0.34 are pointers: nil leaves the value in
+      # OPNsense alone, so callers that don't set them keep it, while ""
+      # or [] still clears it.
+      - name: Option
+        type: "*api.SelectedMapList"
+        key: option
+        omitEmpty: true
+      - name: Allocator
+        type: "*api.SelectedMap"
+        key: allocator
+        omitEmpty: true
+      - name: PingCheck
+        type: string
+        key: ping_check
+        omitEmpty: true
+      - name: DdnsForwardZone
+        type: "*string"
+        key: ddns_forward_zone
+        omitEmpty: true
+      - name: DdnsReverseZone
+        type: "*string"
+        key: ddns_reverse_zone
+        omitEmpty: true
+      - name: DdnsQualifyingSuffix
+        type: "*string"
+        key: ddns_qualifying_suffix
+        omitEmpty: true
+      - name: DdnsDnsServer
+        type: "*string"
+        key: ddns_dns_server
+        omitEmpty: true
+      - name: DdnsDnsPort
+        type: "*string"
+        key: ddns_dns_port
+        omitEmpty: true
+      - name: DdnsDomainKeyName
+        type: "*string"
+        key: ddns_domain_key_name
+        omitEmpty: true
+      - name: DdnsDomainKeySecret
+        type: "*string"
+        key: ddns_domain_key_secret
+        omitEmpty: true
+      - name: DdnsDomainKeyAlgorithm
+        type: "*api.SelectedMap"
+        key: ddns_domain_key_algorithm
+        omitEmpty: true
+      - name: DdnsOverrideNoUpdate
+        type: "*string"
+        key: ddns_override_no_update
+        omitEmpty: true
+      - name: DdnsOverrideClientUpdate
+        type: "*string"
+        key: ddns_override_client_update
+        omitEmpty: true
+      - name: DdnsUpdateOnRenew
+        type: "*string"
+        key: ddns_update_on_renew
+        omitEmpty: true
+      - name: DdnsConflictResolutionMode
+        type: "*api.SelectedMap"
+        key: ddns_conflict_resolution_mode
+        omitEmpty: true
+      - name: Interface
+        type: "*api.SelectedMap"
+        key: interface
+        omitEmpty: true
+      - name: MatchCode
+        type: "*api.SelectedMap"
+        key: match_code
+        omitEmpty: true
+      - name: MatchEncoding
+        type: "*api.SelectedMap"
+        key: match_encoding
+        omitEmpty: true
+      - name: MatchData
+        type: "*string"
+        key: match_data
+        omitEmpty: true
+      - name: SubnetId
+        type: string
+        key: subnet_id
+        omitEmpty: true
       - name: Description
         type: string
         key: description
@@ -64,6 +147,18 @@ resources:
         - name: BootFileName
           type: string
           key: boot_file_name
+        - name: ClasslessStaticRoute
+          type: "*string"
+          key: classless_static_route
+          omitEmpty: true
+        - name: V6OnlyPreferred
+          type: "*string"
+          key: v6_only_preferred
+          omitEmpty: true
+        - name: V4Dnr
+          type: "*string"
+          key: v4_dnr
+          omitEmpty: true
   - name: ReservationV4
     filename: reservationv4
     monad: reservation
@@ -85,6 +180,22 @@ resources:
       - name: Hostname
         type: string
         key: hostname
+      - name: ClientId
+        type: "*string"
+        key: client_id
+        omitEmpty: true
+      - name: NextServer
+        type: "*string"
+        key: next_server
+        omitEmpty: true
+      - name: OptionData
+        type: "*OptionDataV4"
+        key: option_data
+        omitEmpty: true
+      - name: Option
+        type: "*api.SelectedMapList"
+        key: option
+        omitEmpty: true
       - name: Description
         type: string
         key: description
@@ -106,6 +217,78 @@ resources:
       - name: Role
         type: SelectedMap
         key: role
+
+  # Custom DHCPv4 options (KeaDhcpv4.xml options.option), referenced by
+  # SubnetV4.Option and ReservationV4 by UUID.
+  - name: OptionV4
+    filename: optionv4
+    monad: option
+    endpoints:
+      add: "/kea/dhcpv4/add_option"
+      get: "/kea/dhcpv4/get_option"
+      update: "/kea/dhcpv4/set_option"
+      delete: "/kea/dhcpv4/del_option"
+    attrs:
+      - name: Code
+        type: SelectedMap
+        key: code
+      - name: Encoding
+        type: SelectedMap
+        key: encoding
+      - name: Data
+        type: string
+        key: data
+      - name: Force
+        type: string
+        key: force
+      - name: MatchCode
+        type: SelectedMap
+        key: match_code
+      - name: MatchEncoding
+        type: SelectedMap
+        key: match_encoding
+      - name: MatchData
+        type: string
+        key: match_data
+      - name: Description
+        type: string
+        key: description
+
+  # Custom DHCPv6 options (KeaDhcpv6.xml options.option), referenced by
+  # SubnetV6.Option by UUID.
+  - name: OptionV6
+    filename: optionv6
+    monad: option
+    endpoints:
+      add: "/kea/dhcpv6/add_option"
+      get: "/kea/dhcpv6/get_option"
+      update: "/kea/dhcpv6/set_option"
+      delete: "/kea/dhcpv6/del_option"
+    attrs:
+      - name: Code
+        type: SelectedMap
+        key: code
+      - name: Encoding
+        type: SelectedMap
+        key: encoding
+      - name: Data
+        type: string
+        key: data
+      - name: Force
+        type: string
+        key: force
+      - name: MatchCode
+        type: SelectedMap
+        key: match_code
+      - name: MatchEncoding
+        type: SelectedMap
+        key: match_encoding
+      - name: MatchData
+        type: string
+        key: match_data
+      - name: Description
+        type: string
+        key: description
 
   - name: SubnetV6
     filename: subnetv6
@@ -134,6 +317,74 @@ resources:
       - name: OptionData
         type: OptionDataV6
         key: option_data
+      - name: DynamicPrefix
+        type: string
+        key: dynamic_prefix
+        omitEmpty: true
+      - name: OptionDataAutoCollect
+        type: string
+        key: option_data_autocollect
+        omitEmpty: true
+      - name: SubnetId
+        type: string
+        key: subnet_id
+        omitEmpty: true
+      - name: ValidLifetime
+        type: "*string"
+        key: valid_lifetime
+        omitEmpty: true
+      - name: Option
+        type: "*api.SelectedMapList"
+        key: option
+        omitEmpty: true
+      - name: DdnsForwardZone
+        type: "*string"
+        key: ddns_forward_zone
+        omitEmpty: true
+      - name: DdnsReverseZone
+        type: "*string"
+        key: ddns_reverse_zone
+        omitEmpty: true
+      - name: DdnsQualifyingSuffix
+        type: "*string"
+        key: ddns_qualifying_suffix
+        omitEmpty: true
+      - name: DdnsDnsServer
+        type: "*string"
+        key: ddns_dns_server
+        omitEmpty: true
+      - name: DdnsDnsPort
+        type: "*string"
+        key: ddns_dns_port
+        omitEmpty: true
+      - name: DdnsDomainKeyName
+        type: "*string"
+        key: ddns_domain_key_name
+        omitEmpty: true
+      - name: DdnsDomainKeySecret
+        type: "*string"
+        key: ddns_domain_key_secret
+        omitEmpty: true
+      - name: DdnsDomainKeyAlgorithm
+        type: "*api.SelectedMap"
+        key: ddns_domain_key_algorithm
+        omitEmpty: true
+      - name: DdnsOverrideNoUpdate
+        type: "*string"
+        key: ddns_override_no_update
+        omitEmpty: true
+      - name: DdnsOverrideClientUpdate
+        type: "*string"
+        key: ddns_override_client_update
+        omitEmpty: true
+      - name: DdnsUpdateOnRenew
+        type: "*string"
+        key: ddns_update_on_renew
+        omitEmpty: true
+      - name: DdnsConflictResolutionMode
+        type: "*api.SelectedMap"
+        key: ddns_conflict_resolution_mode
+        omitEmpty: true
       - name: Description
         type: string
         key: description
@@ -145,6 +396,10 @@ resources:
         - name: DomainSearch
           type: SelectedMapListOrdered
           key: domain_search
+        - name: V6Dnr
+          type: "*string"
+          key: v6_dnr
+          omitEmpty: true
   - name: ReservationV6
     filename: reservationv6
     monad: reservation
@@ -169,6 +424,18 @@ resources:
       - name: DomainSearch
         type: SelectedMapListOrdered
         key: domain_search
+      - name: Prefix
+        type: "*string"
+        key: prefix
+        omitEmpty: true
+      - name: HwAddress
+        type: "*string"
+        key: hw_address
+        omitEmpty: true
+      - name: Option
+        type: "*api.SelectedMapList"
+        key: option
+        omitEmpty: true
       - name: Description
         type: string
         key: description
@@ -246,15 +513,27 @@ rpc:
         - name: Interfaces
           type: SelectedMapList
           key: interfaces
+        - name: ServiceSocketsMaxRetries
+          type: string
+          key: service_sockets_max_retries
+        - name: ServiceSocketsRetryWaitTime
+          type: string
+          key: service_sockets_retry_wait_time
         - name: ValidLifetime
           type: string
           key: valid_lifetime
+        - name: DeclineProbationPeriod
+          type: string
+          key: decline_probation_period
         - name: FWRules
           type: string
           key: fwrules
         - name: DHCPSocketType
           type: SelectedMap
           key: dhcp_socket_type
+        - name: Compatibility
+          type: SelectedMapList
+          key: compatibility
       DHCPv6Monad:
         - name: DHCPv6
           type: DHCPv6Settings
@@ -282,9 +561,21 @@ rpc:
         - name: Interfaces
           type: SelectedMapList
           key: interfaces
+        - name: ServiceSocketsMaxRetries
+          type: string
+          key: service_sockets_max_retries
+        - name: ServiceSocketsRetryWaitTime
+          type: string
+          key: service_sockets_retry_wait_time
         - name: ValidLifetime
           type: string
           key: valid_lifetime
+        - name: DeclineProbationPeriod
+          type: string
+          key: decline_probation_period
+        - name: MacSources
+          type: SelectedMapList
+          key: mac_sources
         - name: FWRules
           type: string
           key: fwrules
@@ -317,6 +608,27 @@ rpc:
         - name: MaxUnackedClients
           type: string
           key: max_unacked_clients
+      DdnsMonad:
+        - name: Ddns
+          type: DdnsSettings
+          key: ddns
+      DdnsSettings:
+        - name: General
+          type: DdnsGeneral
+          key: general
+      DdnsGeneral:
+        - name: Enabled
+          type: string
+          key: enabled
+        - name: ManualConfig
+          type: string
+          key: manual_config
+        - name: ServerIp
+          type: string
+          key: server_ip
+        - name: ServerPort
+          type: string
+          key: server_port
       Result:
         - name: Result
           type: string
@@ -351,6 +663,19 @@ rpc:
             optional: false
             bodyParameter: true
             customType: "DHCPv6Settings"
+        result_type: "Result"
+      - name: "DdnsGet"
+        method: "GET"
+        endpoint: "/kea/ddns/get"
+        result_type: "DdnsMonad"
+      - name: "DdnsUpdate"
+        method: "POST"
+        endpoint: "/kea/ddns/set"
+        params:
+          - name: "ddns"
+            optional: false
+            bodyParameter: true
+            customType: "DdnsSettings"
         result_type: "Result"
       - name: "Reconfigure"
         method: "POST"
