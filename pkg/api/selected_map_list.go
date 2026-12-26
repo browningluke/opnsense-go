@@ -122,7 +122,7 @@ func (s *SelectedMapListOrdered) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		// Skip the blank placeholder OPNsense marks selected when nothing is ("": {selected: 1}).
-		if b, ok := v.Selected.(bool); keyTok.(string) != "" && ((ok && b) || v.Selected == float64(1)) {
+		if keyTok.(string) != "" && isSelected(v.Selected) {
 			keys = append(keys, keyTok.(string))
 		}
 	}
@@ -176,18 +176,8 @@ func unmarshalJSON(data []byte) ([]string, error) {
 		if k == "" {
 			continue
 		}
-		// If bool
-		if selectedBool, ok := v.Selected.(bool); ok {
-			if selectedBool {
-				s = append(s, k)
-			}
-		}
-
-		// If float64
-		if selectedInt, ok := v.Selected.(float64); ok {
-			if selectedInt == 1 {
-				s = append(s, k)
-			}
+		if isSelected(v.Selected) {
+			s = append(s, k)
 		}
 	}
 	sort.Strings(s)

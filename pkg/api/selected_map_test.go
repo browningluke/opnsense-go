@@ -33,6 +33,15 @@ func TestSelectedMap_UnmarshalJSON(t *testing.T) {
 			wantErr:  false,
 		},
 		{
+			name: "map format with string selected (trust/crl)",
+			input: `{
+				"internal": {"selected": "1", "value": "Internal"},
+				"existing": {"selected": "0", "value": "Import existing"}
+			}`,
+			expected: SelectedMap("internal"),
+			wantErr:  false,
+		},
+		{
 			name: "list format with bool selected",
 			input: `[
 				{"selected": false, "value": "value1"},

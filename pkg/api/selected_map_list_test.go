@@ -24,6 +24,15 @@ func TestSelectedMapList_UnmarshalJSON(t *testing.T) {
 			wantErr:  false,
 		},
 		{
+			name: "string selected values (trust/crl)",
+			input: `{
+				"K1": {"selected": "0", "value": "value1"},
+				"K2": {"selected": "1", "value": "value2"}
+			}`,
+			expected: SelectedMapList{"K2"},
+			wantErr:  false,
+		},
+		{
 			name:     "empty map",
 			input:    `{}`,
 			expected: SelectedMapList{},
