@@ -34,16 +34,16 @@ func TestGeneral(t *testing.T) {
 
 	orig := respGet.General
 	t.Cleanup(func() {
-		if _, err := controller.GeneralUpdate(ctx, &orig); err != nil {
-			t.Errorf("GeneralUpdate (restore) failed: %v", err)
+		if _, err := controller.GeneralSet(ctx, &orig); err != nil {
+			t.Errorf("GeneralSet (restore) failed: %v", err)
 		}
 	})
 	updated := orig
 	updated.ListenPort = "9199"
 	updated.Netdev = "1"
 	updated.Ntp = "1"
-	if res, err := controller.GeneralUpdate(ctx, &updated); err != nil || res.Result != "saved" {
-		t.Fatalf("GeneralUpdate failed: %v %+v", err, res)
+	if res, err := controller.GeneralSet(ctx, &updated); err != nil || res.Result != "saved" {
+		t.Fatalf("GeneralSet failed: %v %+v", err, res)
 	}
 	respGet, err = controller.GeneralGet(ctx)
 	if err != nil {

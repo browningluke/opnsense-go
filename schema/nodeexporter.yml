@@ -65,7 +65,7 @@ rpc:
         method: "GET"
         endpoint: "/nodeexporter/general/get"
         result_type: "GeneralMonad"
-      - name: "Update"
+      - name: "Set"
         method: "POST"
         endpoint: "/nodeexporter/general/set"
         params:

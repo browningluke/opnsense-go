@@ -63,8 +63,8 @@ func (c *Controller) GeneralGet(ctx context.Context) (*GeneralMonad, error) {
 	return result, nil
 }
 
-// GeneralUpdate executes the Update RPC call of the General controller
-func (c *Controller) GeneralUpdate(ctx context.Context, general *General) (*GeneralResult, error) {
+// GeneralSet executes the Set RPC call of the General controller
+func (c *Controller) GeneralSet(ctx context.Context, general *General) (*GeneralResult, error) {
 
 	callParams := []string{}
 	queryParams := make(map[string]string)
@@ -83,7 +83,7 @@ func (c *Controller) GeneralUpdate(ctx context.Context, general *General) (*Gene
 	resultData := &GeneralResult{}
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
-		return nil, fmt.Errorf("Update call failed: %w", err)
+		return nil, fmt.Errorf("Set call failed: %w", err)
 	}
 	return result, nil
 }
