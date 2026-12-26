@@ -48,7 +48,7 @@ rpc:
         method: "GET"
         endpoint: "/hostdiscovery/settings/get"
         result_type: "SettingsMonad"
-      - name: "Update"
+      - name: "Set"
         method: "POST"
         endpoint: "/hostdiscovery/settings/set"
         params:

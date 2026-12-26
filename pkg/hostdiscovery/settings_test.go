@@ -32,15 +32,15 @@ func TestSettings(t *testing.T) {
 	}
 
 	t.Cleanup(func() {
-		if _, err := controller.SettingsUpdate(ctx, &orig); err != nil {
-			t.Errorf("SettingsUpdate (restore) failed: %v", err)
+		if _, err := controller.SettingsSet(ctx, &orig); err != nil {
+			t.Errorf("SettingsSet (restore) failed: %v", err)
 		}
 	})
 
 	updated := orig
 	updated.General.Expire4Interval = "7200"
-	if res, err := controller.SettingsUpdate(ctx, &updated); err != nil || res.Result != "saved" {
-		t.Fatalf("SettingsUpdate failed: %v %+v", err, res)
+	if res, err := controller.SettingsSet(ctx, &updated); err != nil || res.Result != "saved" {
+		t.Fatalf("SettingsSet failed: %v %+v", err, res)
 	}
 	respGet, err = controller.SettingsGet(ctx)
 	if err != nil {

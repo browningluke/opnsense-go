@@ -60,8 +60,8 @@ func (c *Controller) SettingsGet(ctx context.Context) (*SettingsMonad, error) {
 	return result, nil
 }
 
-// SettingsUpdate executes the Update RPC call of the Settings controller
-func (c *Controller) SettingsUpdate(ctx context.Context, hostdiscovery *Settings) (*SettingsResult, error) {
+// SettingsSet executes the Set RPC call of the Settings controller
+func (c *Controller) SettingsSet(ctx context.Context, hostdiscovery *Settings) (*SettingsResult, error) {
 
 	callParams := []string{}
 	queryParams := make(map[string]string)
@@ -80,7 +80,7 @@ func (c *Controller) SettingsUpdate(ctx context.Context, hostdiscovery *Settings
 	resultData := &SettingsResult{}
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
-		return nil, fmt.Errorf("Update call failed: %w", err)
+		return nil, fmt.Errorf("Set call failed: %w", err)
 	}
 	return result, nil
 }
