@@ -90,4 +90,18 @@ func TestAssignmentDhcpFields(t *testing.T) {
 	if got.Dhcp6IaPdLen != "4" || got.Dhcp6PrefixOnly != "0" || got.DisableVlanHwFilter != "1" {
 		t.Fatalf("update not applied: %+v", got)
 	}
+
+	// A caller that only knows the original fields must not clear the new ones.
+	old := &Assignment{Description: "TFTEST_FIELDS2", Device: a.Device, Enable: "1", Lock: "0", IPv4Type: "dhcp", IPv6Type: "dhcp6"}
+	if err := c.UpdateAssignment(ctx, ifname, old); err != nil {
+		t.Fatalf("UpdateAssignment (original fields only): %v", err)
+	}
+	got, err = c.GetAssignment(ctx, ifname)
+	if err != nil {
+		t.Fatalf("GetAssignment after partial update: %v", err)
+	}
+	if got.Description != "TFTEST_FIELDS2" || got.AliasAddress != "192.0.2.10" || got.DhcpVlanPrio != "3" ||
+		got.Dhcp6IaPdLen != "4" || got.DisableVlanHwFilter != "1" || got.Dhcp6IaPdSendHint != "1" {
+		t.Fatalf("partial update cleared new fields: %+v", got)
+	}
 }

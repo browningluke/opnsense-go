@@ -41,39 +41,39 @@ type Assignment struct {
 	DhcpHostname                  string              `json:"dhcphostname"`
 	Track6Interface               api.SelectedMap     `json:"track6-interface"`
 	Track6PrefixId                string              `json:"track6-prefix-id"`
-	Media                         api.SelectedMap     `json:"media"`
-	HwSettingsOverwrite           string              `json:"hw_settings_overwrite"`
-	DisableChecksumOffloading     string              `json:"disablechecksumoffloading"`
-	DisableSegmentationOffloading string              `json:"disablesegmentationoffloading"`
-	DisableLargeReceiveOffloading string              `json:"disablelargereceiveoffloading"`
+	Media                         api.SelectedMap     `json:"media,omitempty"`
+	HwSettingsOverwrite           string              `json:"hw_settings_overwrite,omitempty"`
+	DisableChecksumOffloading     string              `json:"disablechecksumoffloading,omitempty"`
+	DisableSegmentationOffloading string              `json:"disablesegmentationoffloading,omitempty"`
+	DisableLargeReceiveOffloading string              `json:"disablelargereceiveoffloading,omitempty"`
 	DisableVlanHwFilter           api.SelectedMap     `json:"disablevlanhwfilter,omitempty"`
-	AliasAddress                  string              `json:"alias-address"`
-	AliasSubnet                   string              `json:"alias-subnet"`
+	AliasAddress                  string              `json:"alias-address,omitempty"`
+	AliasSubnet                   string              `json:"alias-subnet,omitempty"`
 	DhcpRejectFrom                api.SelectedMapList `json:"dhcprejectfrom"`
-	DhcpHonourMtu                 string              `json:"dhcphonourmtu"`
-	DhcpVlanPrio                  api.SelectedMap     `json:"dhcpvlanprio"`
-	DhcpSendOptions               string              `json:"dhcp_send_options"`
-	DhcpRequestOptions            string              `json:"dhcp_request_options"`
-	Dhcp6VlanPrio                 api.SelectedMap     `json:"dhcp6vlanprio"`
+	DhcpHonourMtu                 string              `json:"dhcphonourmtu,omitempty"`
+	DhcpVlanPrio                  api.SelectedMap     `json:"dhcpvlanprio,omitempty"`
+	DhcpSendOptions               string              `json:"dhcp_send_options,omitempty"`
+	DhcpRequestOptions            string              `json:"dhcp_request_options,omitempty"`
+	Dhcp6VlanPrio                 api.SelectedMap     `json:"dhcp6vlanprio,omitempty"`
 	Dhcp6IaPdLen                  api.SelectedMap     `json:"dhcp6-ia-pd-len,omitempty"`
-	Dhcp6PrefixOnly               string              `json:"dhcp6prefixonly"`
-	Dhcp6RequestDns               string              `json:"dhcp6_request_dns"`
-	Dhcp6InformationOnly          string              `json:"dhcp6-information-only"`
-	Dhcp6IaPdSendHint             string              `json:"dhcp6-ia-pd-send-hint"`
-	Dhcp6RapidCommit              string              `json:"dhcp6_rapid_commit"`
-	Dhcp6PrefixId                 string              `json:"dhcp6-prefix-id"`
-	Dhcp6Ifid                     string              `json:"dhcp6_ifid"`
-	Dhcp6AssocPd                  string              `json:"dhcp6_assoc_pd"`
-	Dhcp6SendOptions              string              `json:"dhcp6_send_options"`
-	Dhcp6RequestOptions           string              `json:"dhcp6_request_options"`
-	Prefix6rd                     string              `json:"prefix-6rd"`
-	Gateway6rd                    string              `json:"gateway-6rd"`
-	Prefix6rdV4Plen               string              `json:"prefix-6rd-v4plen"`
-	Prefix6rdV4Addr               string              `json:"prefix-6rd-v4addr"`
-	Track6Ifid                    string              `json:"track6_ifid"`
-	Track6PrefixRange             string              `json:"track6_prefix_range"`
-	Track6AssocPd                 string              `json:"track6_assoc_pd"`
-	Dhcpd6Track6AllowOverride     string              `json:"dhcpd6track6allowoverride"`
+	Dhcp6PrefixOnly               string              `json:"dhcp6prefixonly,omitempty"`
+	Dhcp6RequestDns               string              `json:"dhcp6_request_dns,omitempty"`
+	Dhcp6InformationOnly          string              `json:"dhcp6-information-only,omitempty"`
+	Dhcp6IaPdSendHint             string              `json:"dhcp6-ia-pd-send-hint,omitempty"`
+	Dhcp6RapidCommit              string              `json:"dhcp6_rapid_commit,omitempty"`
+	Dhcp6PrefixId                 string              `json:"dhcp6-prefix-id,omitempty"`
+	Dhcp6Ifid                     string              `json:"dhcp6_ifid,omitempty"`
+	Dhcp6AssocPd                  string              `json:"dhcp6_assoc_pd,omitempty"`
+	Dhcp6SendOptions              string              `json:"dhcp6_send_options,omitempty"`
+	Dhcp6RequestOptions           string              `json:"dhcp6_request_options,omitempty"`
+	Prefix6rd                     string              `json:"prefix-6rd,omitempty"`
+	Gateway6rd                    string              `json:"gateway-6rd,omitempty"`
+	Prefix6rdV4Plen               string              `json:"prefix-6rd-v4plen,omitempty"`
+	Prefix6rdV4Addr               string              `json:"prefix-6rd-v4addr,omitempty"`
+	Track6Ifid                    string              `json:"track6_ifid,omitempty"`
+	Track6PrefixRange             string              `json:"track6_prefix_range,omitempty"`
+	Track6AssocPd                 string              `json:"track6_assoc_pd,omitempty"`
+	Dhcpd6Track6AllowOverride     string              `json:"dhcpd6track6allowoverride,omitempty"`
 }
 
 // CRUD operations
