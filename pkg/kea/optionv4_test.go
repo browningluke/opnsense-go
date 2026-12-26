@@ -139,10 +139,14 @@ func TestOptionV4(t *testing.T) {
 	}
 
 	// Lifetime, client class match and the newer option data fields.
+	// The subnet match condition is 26.7.9+.
+	hasSubnetMatch := !versionBelow(v, 26, 7, 9)
 	subnet.ValidLifetime = "7200"
-	subnet.MatchCode = ptr(api.SelectedMap("60"))
-	subnet.MatchEncoding = ptr(api.SelectedMap("string"))
-	subnet.MatchData = ptr("ubnt")
+	if hasSubnetMatch {
+		subnet.MatchCode = ptr(api.SelectedMap("60"))
+		subnet.MatchEncoding = ptr(api.SelectedMap("string"))
+		subnet.MatchData = ptr("ubnt")
+	}
 	subnet.OptionData.ClasslessStaticRoute = ptr("10.10.0.0/16 - 192.168.202.1")
 	subnet.OptionData.V6OnlyPreferred = ptr("300")
 	if err := controller.UpdateSubnetV4(ctx, subnetKey, subnet); err != nil {
@@ -152,7 +156,7 @@ func TestOptionV4(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get updated SubnetV4: %v", err)
 	}
-	if gotSubnet.ValidLifetime != "7200" || deref(gotSubnet.MatchCode) != "60" || deref(gotSubnet.MatchData) != "ubnt" ||
+	if gotSubnet.ValidLifetime != "7200" || (hasSubnetMatch && (deref(gotSubnet.MatchCode) != "60" || deref(gotSubnet.MatchData) != "ubnt")) ||
 		deref(gotSubnet.OptionData.ClasslessStaticRoute) == "" || deref(gotSubnet.OptionData.V6OnlyPreferred) != "300" || (hasSubnetId && gotSubnet.SubnetId == "") {
 		t.Fatalf("SubnetV4 lifetime/match/option data not updated: %+v", gotSubnet)
 	}
