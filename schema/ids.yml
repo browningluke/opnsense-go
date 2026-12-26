@@ -1,5 +1,40 @@
 ---
 name: ids
+reconfigureEndpoint: "/ids/service/reconfigure"
+resources:
+  # Rule policies (Services > Intrusion Detection > Policy). Rulesets holds the
+  # UUIDs of enabled ruleset file entries; PolicyRulesetNames maps them to
+  # file names. Content values come from the metadata of downloaded rules.
+  - name: Policy
+    filename: policy
+    monad: policy
+    endpoints:
+      add: "/ids/settings/addPolicy"
+      get: "/ids/settings/getPolicy"
+      update: "/ids/settings/setPolicy"
+      delete: "/ids/settings/delPolicy"
+    attrs:
+      - name: Enabled
+        type: string
+        key: enabled
+      - name: Priority
+        type: string
+        key: prio
+      - name: Action
+        type: SelectedMapList
+        key: action
+      - name: Rulesets
+        type: SelectedMapList
+        key: rulesets
+      - name: Content
+        type: SelectedMapList
+        key: content
+      - name: NewAction
+        type: SelectedMap
+        key: new_action
+      - name: Description
+        type: string
+        key: description
 rpc:
   # General settings singleton (Services > Intrusion Detection > Administration).
   # Based on the Settings RPC in browningluke/opnsense-go#99 by @HarnessKaiber.

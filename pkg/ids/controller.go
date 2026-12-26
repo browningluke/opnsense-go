@@ -4,6 +4,8 @@ package ids
 
 import "github.com/browningluke/opnsense-go/pkg/api"
 
+const idsReconfigureEndpoint = "/ids/service/reconfigure"
+
 // Controller for ids
 type Controller struct {
 	Api *api.Client
