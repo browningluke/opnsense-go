@@ -95,9 +95,12 @@ rpc:
         - name: DaemonDelay
           type: string
           key: daemon_delay
+        # Removed after 26.7 (opnsense/plugins 466347a4: the installed plugin,
+        # os-ddclient or os-dyndns, picks the backend); omit it when unset.
         - name: Backend
           type: SelectedMap
           key: backend
+          omitEmpty: true
       SettingsResult:
         - name: Result
           type: string

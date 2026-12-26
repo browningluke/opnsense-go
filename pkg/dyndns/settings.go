@@ -16,7 +16,7 @@ type General struct {
 	Verbose     string          `json:"verbose"`
 	AllowIpv6   string          `json:"allowipv6"`
 	DaemonDelay string          `json:"daemon_delay"`
-	Backend     api.SelectedMap `json:"backend"`
+	Backend     api.SelectedMap `json:"backend,omitempty"`
 }
 
 type Settings struct {
