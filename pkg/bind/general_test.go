@@ -9,10 +9,12 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 )
 
-// TestGeneral round-trips one setting and restores it. It skips when the
-// os-bind plugin is not installed (the CI VM runs a stock image).
-func TestGeneral(t *testing.T) {
-	controller := Controller{Api: api.NewClient(api.Options{
+func testController(t *testing.T) *Controller {
+	t.Helper()
+	if os.Getenv("OPNSENSE_URI") == "" {
+		t.Skip("OPNSENSE_URI not set")
+	}
+	return &Controller{Api: api.NewClient(api.Options{
 		Uri:           os.Getenv("OPNSENSE_URI"),
 		APIKey:        os.Getenv("OPNSENSE_API_KEY"),
 		APISecret:     os.Getenv("OPNSENSE_API_SECRET"),
@@ -21,35 +23,48 @@ func TestGeneral(t *testing.T) {
 		MinBackoff:    1,
 		MaxRetries:    4,
 	})}
+}
+
+func skipWithoutPlugin(t *testing.T, err error) {
+	t.Helper()
+	if err != nil && strings.Contains(err.Error(), "status code 404") {
+		t.Skip("os-bind plugin not installed")
+	}
+}
+
+// TestGeneral changes one setting, reads it back and restores the original.
+func TestGeneral(t *testing.T) {
+	c := testController(t)
 	ctx := context.Background()
 
-	respGet, err := controller.GeneralGet(ctx)
-	if err != nil && strings.Contains(err.Error(), "status code 404") {
-		t.Skip("os-bind plugin is not installed")
-	}
+	orig, err := c.GeneralGet(ctx)
+	skipWithoutPlugin(t, err)
 	if err != nil {
-		t.Fatalf("GeneralGet failed: %v", err)
+		t.Fatal(err)
 	}
-
-	orig := respGet.General
-	t.Cleanup(func() {
-		if _, err := controller.GeneralUpdate(ctx, &orig); err != nil {
-			t.Errorf("GeneralUpdate (restore) failed: %v", err)
+	defer func() {
+		if _, err := c.GeneralSet(ctx, &orig.General); err != nil {
+			t.Errorf("restore: %v", err)
 		}
-	})
-	updated := orig
-	updated.LogSize = "6"
-	if res, err := controller.GeneralUpdate(ctx, &updated); err != nil || res.Result != "saved" {
-		t.Fatalf("GeneralUpdate failed: %v %+v", err, res)
+	}()
+
+	want := orig.General
+	want.LogSize = "6"
+	if orig.General.LogSize == "6" {
+		want.LogSize = "7"
 	}
-	respGet, err = controller.GeneralGet(ctx)
+	want.RndcSecret = "" // omitted from the request, so OPNsense keeps its key
+	if res, err := c.GeneralSet(ctx, &want); err != nil || res.Result != "saved" {
+		t.Fatalf("set: %+v, %v", res, err)
+	}
+	got, err := c.GeneralGet(ctx)
 	if err != nil {
-		t.Fatalf("GeneralGet (after update) failed: %v", err)
+		t.Fatal(err)
 	}
-	if respGet.General.LogSize != "6" {
-		t.Fatalf("logsize not updated; got %q", respGet.General.LogSize)
+	if got.General.LogSize != want.LogSize {
+		t.Fatalf("logsize = %q, want %q", got.General.LogSize, want.LogSize)
 	}
-	if respGet.General.RndcSecret != orig.RndcSecret {
-		t.Fatalf("rndcsecret changed by an update that did not touch it")
+	if got.General.RndcSecret != orig.General.RndcSecret {
+		t.Fatal("rndcsecret changed by an update that left it empty")
 	}
 }

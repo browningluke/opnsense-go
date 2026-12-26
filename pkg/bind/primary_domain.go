@@ -20,22 +20,20 @@ var PrimaryDomainOpts = api.ReqOpts{
 // Data structs
 
 type PrimaryDomain struct {
-	DomainName           string              `json:"domainname"`
-	Enabled              string              `json:"enabled"`
-	Type                 api.SelectedMap     `json:"type,omitempty"`
-	AllowTransfer        api.SelectedMapList `json:"allowtransfer"`
-	AllowQuery           api.SelectedMapList `json:"allowquery"`
-	AllowRndcTransfer    string              `json:"allowrndctransfer"`
-	AllowRndcUpdate      string              `json:"allowrndcupdate,omitempty"`
-	AllowNotifySecondary api.SelectedMapList `json:"allownotifysecondary"`
-	Serial               string              `json:"serial,omitempty"`
-	TimeToLive           string              `json:"ttl"`
-	Refresh              string              `json:"refresh"`
-	Retry                string              `json:"retry"`
-	Expire               string              `json:"expire"`
-	Negative             string              `json:"negative"`
-	MailAdmin            string              `json:"mailadmin"`
-	DnsServer            string              `json:"dnsserver"`
+	DomainName        string              `json:"domainname"`
+	Enabled           string              `json:"enabled"`
+	Type              api.SelectedMap     `json:"type,omitempty"`
+	AllowTransfer     api.SelectedMapList `json:"allowtransfer"`
+	AllowQuery        api.SelectedMapList `json:"allowquery"`
+	AllowRndcTransfer string              `json:"allowrndctransfer,omitempty"`
+	AllowRndcUpdate   string              `json:"allowrndcupdate,omitempty"`
+	TimeToLive        string              `json:"ttl"`
+	Refresh           string              `json:"refresh"`
+	Retry             string              `json:"retry"`
+	Expire            string              `json:"expire"`
+	Negative          string              `json:"negative"`
+	MailAdmin         string              `json:"mailadmin"`
+	DnsServer         string              `json:"dnsserver"`
 }
 
 // CRUD operations

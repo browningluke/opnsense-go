@@ -50,16 +50,10 @@ resources:
       - name: AllowRndcTransfer
         type: string
         key: allowrndctransfer
+        omitEmpty: true
       - name: AllowRndcUpdate
         type: string
         key: allowrndcupdate
-        omitEmpty: true
-      - name: AllowNotifySecondary
-        type: SelectedMapList
-        key: allownotifysecondary
-      - name: Serial
-        type: string
-        key: serial
         omitEmpty: true
       - name: TimeToLive
         type: string
@@ -110,14 +104,14 @@ resources:
 
 rpc:
   # Global settings (os-bind model OPNsense/Bind/General).
-  - name: "General"
+  - name: General
     filename: general
     customTypes:
-      GeneralMonad:
+      GeneralWrapper:
         - name: General
-          type: GeneralSettings
+          type: General
           key: general
-      GeneralSettings:
+      General:
         - name: Enabled
           type: string
           key: enabled
@@ -205,29 +199,18 @@ rpc:
         - name: RndcSecret
           type: string
           key: rndcsecret
-      GeneralResult:
-        - name: Result
-          type: string
-          key: result
-      GeneralActionResult:
-        - name: Status
-          type: string
-          key: status
+          omitEmpty: true
     rpc_calls:
-      - name: "Get"
-        method: "GET"
-        endpoint: "/bind/general/get"
-        result_type: "GeneralMonad"
-      - name: "Update"
-        method: "POST"
-        endpoint: "/bind/general/set"
+      - name: Get
+        method: GET
+        endpoint: /bind/general/get
+        result_type: GeneralWrapper
+      - name: Set
+        method: POST
+        endpoint: /bind/general/set
         params:
-          - name: "general"
+          - name: general
             optional: false
-            bodyParameter: true
-            customType: "GeneralSettings"
-        result_type: "GeneralResult"
-      - name: "Reconfigure"
-        method: "POST"
-        endpoint: "/bind/service/reconfigure"
-        result_type: "GeneralActionResult"
+            bodyParameter: false
+            customType: General
+        result_type: api.ActionResult

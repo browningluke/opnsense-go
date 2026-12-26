@@ -11,19 +11,7 @@ import (
 
 // Data structs
 
-type GeneralActionResult struct {
-	Status string `json:"status"`
-}
-
-type GeneralMonad struct {
-	General GeneralSettings `json:"general"`
-}
-
-type GeneralResult struct {
-	Result string `json:"result"`
-}
-
-type GeneralSettings struct {
+type General struct {
 	Enabled            string              `json:"enabled"`
 	DisableV6          string              `json:"disablev6"`
 	EnableRpz          string              `json:"enablerpz"`
@@ -52,11 +40,15 @@ type GeneralSettings struct {
 	RateLimitCount     string              `json:"ratelimitcount"`
 	RateLimitExcept    api.SelectedMapList `json:"ratelimitexcept"`
 	RndcAlgo           api.SelectedMap     `json:"rndcalgo"`
-	RndcSecret         string              `json:"rndcsecret"`
+	RndcSecret         string              `json:"rndcsecret,omitempty"`
+}
+
+type GeneralWrapper struct {
+	General General `json:"general"`
 }
 
 // GeneralGet executes the Get RPC call of the General controller
-func (c *Controller) GeneralGet(ctx context.Context) (*GeneralMonad, error) {
+func (c *Controller) GeneralGet(ctx context.Context) (*GeneralWrapper, error) {
 
 	callParams := []string{}
 	queryParams := make(map[string]string)
@@ -70,7 +62,7 @@ func (c *Controller) GeneralGet(ctx context.Context) (*GeneralMonad, error) {
 		BodyParameters:  bodyParams,
 	}
 
-	resultData := &GeneralMonad{}
+	resultData := &GeneralWrapper{}
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
 		return nil, fmt.Errorf("Get call failed: %w", err)
@@ -78,8 +70,8 @@ func (c *Controller) GeneralGet(ctx context.Context) (*GeneralMonad, error) {
 	return result, nil
 }
 
-// GeneralUpdate executes the Update RPC call of the General controller
-func (c *Controller) GeneralUpdate(ctx context.Context, general *GeneralSettings) (*GeneralResult, error) {
+// GeneralSet executes the Set RPC call of the General controller
+func (c *Controller) GeneralSet(ctx context.Context, general *General) (*api.ActionResult, error) {
 
 	callParams := []string{}
 	queryParams := make(map[string]string)
@@ -95,33 +87,10 @@ func (c *Controller) GeneralUpdate(ctx context.Context, general *GeneralSettings
 		BodyParameters:  bodyParams,
 	}
 
-	resultData := &GeneralResult{}
+	resultData := &api.ActionResult{}
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
-		return nil, fmt.Errorf("Update call failed: %w", err)
-	}
-	return result, nil
-}
-
-// GeneralReconfigure executes the Reconfigure RPC call of the General controller
-func (c *Controller) GeneralReconfigure(ctx context.Context) (*GeneralActionResult, error) {
-
-	callParams := []string{}
-	queryParams := make(map[string]string)
-	bodyParams := make(map[string]interface{})
-
-	callOpts := api.RPCOpts{
-		BaseEndpoint:    "/bind/service/reconfigure",
-		Method:          "POST",
-		PathParameters:  callParams,
-		QueryParameters: queryParams,
-		BodyParameters:  bodyParams,
-	}
-
-	resultData := &GeneralActionResult{}
-	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
-	if err != nil {
-		return nil, fmt.Errorf("Reconfigure call failed: %w", err)
+		return nil, fmt.Errorf("Set call failed: %w", err)
 	}
 	return result, nil
 }
