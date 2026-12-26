@@ -12,13 +12,19 @@ permissions:
   contents: read
 
 env:
-  OPNSENSE_VERSION: "26.7"
-  OPNSENSE_URL: "https://files.bsd.ac/opnsense-qemu/opnsense-26.7.qcow2"
-  OPNSENSE_SHA1: 85adfabb6b1e23beec8673e4bbe83e869666f954
   OPNSENSE_SSH_PORT: 8022
   OPNSENSE_WEB_PORT: 8443
 
 jobs:
+  # 26.7 upgraded to its latest patch, with scripts/opnsense-plugins.txt installed.
+  # Keep in step with build-opnsense-image.yml, which rebuilds this cache weekly.
+  opnsense-image:
+    uses: ./.github/workflows/build-opnsense-image-reusable.yml
+    with:
+      opnsense-version: '26.7'
+      opnsense-sha1: '85adfabb6b1e23beec8673e4bbe83e869666f954'
+      opnsense-target-patch: '26.7.11'
+
   plan:
     runs-on: ubuntu-latest
     outputs:
@@ -110,7 +116,9 @@ jobs:
   test:
     name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     needs:
+      - opnsense-image
       - plan
     strategy:
       fail-fast: false
@@ -123,16 +131,14 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
-
-      - name: Create opnsense image directory
-        run: mkdir -p opnsense-images
+          go-version: '1.27.x'
+          check-latest: true
 
       - name: Download OPNsense image
-        run: curl -L "$OPNSENSE_URL" -o opnsense-images/opnsense.qcow2
-
-      - name: Verify OPNsense image
-        run: echo "$OPNSENSE_SHA1  opnsense-images/opnsense.qcow2" | sha1sum -c -
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: opnsense-image
+          path: opnsense-images
 
       - name: Disable triggers
         run: |
@@ -144,17 +150,52 @@ jobs:
           EOF
 
       - name: Install qemu
+        timeout-minutes: 10
         run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y qemu-system-x86 qemu-utils
+
+      # A cut-off artifact download once left the VM at iPXE "Nothing to boot". qemu-img check
+      # fails when the image is short by a cluster (64 KiB) or more; fetch it once more if so.
+      - name: Check OPNsense image
+        id: check-image
+        continue-on-error: true
+        run: qemu-img check -q opnsense-images/opnsense.qcow2
+
+      - name: Remove damaged OPNsense image
+        if: steps.check-image.outcome == 'failure'
+        run: rm -f opnsense-images/opnsense.qcow2
+
+      - name: Download OPNsense image again
+        if: steps.check-image.outcome == 'failure'
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: opnsense-image
+          path: opnsense-images
+
+      - name: Check OPNsense image again
+        if: steps.check-image.outcome == 'failure'
+        run: qemu-img check -q opnsense-images/opnsense.qcow2
+
+      # Standard Linux runners have /dev/kvm but only root can open it. Without
+      # it qemu falls back to software emulation (-accel tcg), several times slower.
+      - name: Enable KVM
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          else
+            echo "::warning::/dev/kvm not available; the OPNsense VM runs without hardware acceleration"
+          fi
 
       - name: Start opnsense VM
         id: start-vm
         run: |
-          qemu-system-x86_64 -m 6144 -smp 2 -hda opnsense-images/opnsense.qcow2 \
+          qemu-system-x86_64 -accel kvm -accel tcg -cpu max -m 6144 -smp 2 -hda opnsense-images/opnsense.qcow2 \
           -netdev user,id=user.0,hostfwd=tcp::${{ env.OPNSENSE_SSH_PORT }}-:22,hostfwd=tcp::${{ env.OPNSENSE_WEB_PORT }}-:443 \
           -device virtio-net,netdev=user.0 \
-          -chardev socket,path=/tmp/qemu-isa-serial.sock,server=on,wait=off,id=qga0 \
+          -chardev file,path=/tmp/opnsense-console.log,id=qga0 \
           -device isa-serial,chardev=qga0 \
           -device virtio-serial \
           -chardev socket,path=/tmp/qemu-virtconsole.sock,server=on,wait=off,id=qvt0 \
@@ -164,8 +205,31 @@ jobs:
           -nographic &
           QEMU_PID="$!"
           echo "qemu-pid=${QEMU_PID}" >> "$GITHUB_OUTPUT"
-          sleep 240 # Wait for the VM to boot
+          sleep 5
           [ -d "/proc/${QEMU_PID}" ] || (echo "QEMU process not found" && exit 1)
+
+      - name: Wait for QEMU guest agent
+        run: |
+          python3 << 'EOF'
+          import json, os, select, socket, sys, time
+          SOCK = os.environ.get("QEMU_GA_SOCKET", "/tmp/qemu-virtserialport.sock")
+          deadline = time.monotonic() + 420
+          while time.monotonic() < deadline:
+              try:
+                  with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                      s.settimeout(3)
+                      s.connect(SOCK)
+                      s.sendall((json.dumps({"execute": "guest-ping"}) + "\n").encode())
+                      ready, _, _ = select.select([s], [], [], 3)
+                      if ready and b'"return"' in s.recv(8192):
+                          print("Guest agent is ready", flush=True)
+                          sys.exit(0)
+              except Exception:
+                  pass
+              time.sleep(3)
+          print("ERROR: Guest agent not ready after 420s", file=sys.stderr)
+          sys.exit(1)
+          EOF
 
       - name: Create API key
         id: apikey
@@ -183,8 +247,13 @@ jobs:
       - name: Configure OPNsense for tests
         run: python3 scripts/configure-opnsense.py
 
+      # Below the job's 90 minutes, so a hang prints go test's goroutine dump.
       - name: Run tests
-        run: go test -p 1 -v -timeout 120m ${{ matrix.packages }}
+        run: go test -p 1 -v -timeout 80m ${{ matrix.packages }}
+
+      - name: Show OPNsense console
+        if: failure()
+        run: tail -n 100 /tmp/opnsense-console.log || true
 
       - name: Stop opnsense VM
         if: always()

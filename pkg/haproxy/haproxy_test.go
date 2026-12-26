@@ -5,16 +5,15 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/browningluke/opnsense-go/pkg/api"
 )
 
-// The CI image does not ship the os-haproxy plugin, so these tests only run when
-// OPNSENSE_TEST_HAPROXY=1 says the plugin is installed on the target.
 func TestMain(m *testing.M) {
-	if os.Getenv("OPNSENSE_URI") == "" || os.Getenv("OPNSENSE_TEST_HAPROXY") != "1" {
-		fmt.Fprintln(os.Stderr, "OPNSENSE_URI or OPNSENSE_TEST_HAPROXY=1 not set; skipping integration tests in pkg/haproxy")
+	if os.Getenv("OPNSENSE_URI") == "" {
+		fmt.Fprintln(os.Stderr, "OPNSENSE_URI not set; skipping integration tests in pkg/haproxy")
 		os.Exit(0)
 	}
 	os.Exit(m.Run())
@@ -40,7 +39,13 @@ func TestHAProxyRuleChain(t *testing.T) {
 		return id
 	}
 
-	serverID := must(c.AddServer(ctx, &Server{Enabled: "1", Name: "ogo-test-server", Address: "192.0.2.10", Port: "80", Mode: "active", SSL: "0", SSLVerify: "1"}))
+	serverID, err := c.AddServer(ctx, &Server{Enabled: "1", Name: "ogo-test-server", Address: "192.0.2.10", Port: "80", Mode: "active", SSL: "0", SSLVerify: "1"})
+	if err != nil {
+		if strings.Contains(err.Error(), "status code 404") {
+			t.Skip("os-haproxy plugin not installed")
+		}
+		t.Fatal(err)
+	}
 	t.Cleanup(func() { _ = c.DeleteServer(ctx, serverID) })
 
 	backendID := must(c.AddBackend(ctx, &Backend{Enabled: "1", Name: "ogo-test-backend", Mode: "http", Algorithm: "source", LinkedServers: api.SelectedMapList{serverID}, HealthCheckEnabled: "0"}))
