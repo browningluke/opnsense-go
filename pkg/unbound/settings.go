@@ -25,6 +25,7 @@ type Advanced struct {
 	Prefetch                  string              `json:"prefetch"`
 	PrefetchKey               string              `json:"prefetchkey"`
 	DNSSECStripped            string              `json:"dnssecstripped"`
+	BelowNxDomain             string              `json:"belownxdomain,omitempty"`
 	AggressiveNSEC            string              `json:"aggressivensec"`
 	ServeExpired              string              `json:"serveexpired"`
 	ServeExpiredReplyTTL      string              `json:"serveexpiredreplyttl"`
@@ -79,7 +80,7 @@ type Forwarding struct {
 type General struct {
 	Enabled           string              `json:"enabled"`
 	Port              string              `json:"port"`
-	Stats             string              `json:"stats"`
+	Stats             string              `json:"stats,omitempty"`
 	ActiveInterface   api.SelectedMapList `json:"active_interface"`
 	DNSSEC            string              `json:"dnssec"`
 	DNS64             string              `json:"dns64"`
