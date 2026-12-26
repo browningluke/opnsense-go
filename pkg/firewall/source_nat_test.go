@@ -29,8 +29,21 @@ func TestSourceNatMode(t *testing.T) {
 		t.Fatal("Expected general.snat_mode to be set")
 	}
 
+	t.Cleanup(func() {
+		if _, err := controller.SourceNatUpdate(ctx, &orig); err != nil {
+			t.Errorf("SourceNatUpdate (restore) failed: %v", err)
+		}
+		if res, err := controller.SourceNatApply(ctx); err != nil || res.Status == "" {
+			t.Errorf("SourceNatApply failed: %v %+v", err, res)
+		}
+	})
+
 	updated := orig
+	// Pick a mode that differs from the current one, so the test proves a change.
 	updated.General.SnatMode = api.SelectedMap("hybrid")
+	if orig.General.SnatMode == "hybrid" {
+		updated.General.SnatMode = api.SelectedMap("automatic")
+	}
 	if res, err := controller.SourceNatUpdate(ctx, &updated); err != nil || res.Result != "saved" {
 		t.Fatalf("SourceNatUpdate failed: %v %+v", err, res)
 	}
@@ -38,14 +51,7 @@ func TestSourceNatMode(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SourceNatGet (after update) failed: %v", err)
 	}
-	if respGet.Filter.General.SnatMode != "hybrid" {
+	if respGet.Filter.General.SnatMode != updated.General.SnatMode {
 		t.Fatalf("snat_mode not updated; got %q", respGet.Filter.General.SnatMode)
-	}
-
-	if _, err := controller.SourceNatUpdate(ctx, &orig); err != nil {
-		t.Fatalf("SourceNatUpdate (restore) failed: %v", err)
-	}
-	if _, err := controller.SourceNatApply(ctx); err != nil {
-		t.Fatalf("SourceNatApply failed: %v", err)
 	}
 }

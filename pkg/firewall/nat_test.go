@@ -71,7 +71,8 @@ func TestNAT(t *testing.T) {
 	nat.Target = "192.168.1.200"
 	nat.TargetPort = "9090"
 	nat.NoSync = "1"
-	nat.SetLocalTag = "test_tag"
+	tag := "test_tag"
+	nat.SetLocalTag = &tag
 	nat.Description = "Test NAT rule updated"
 	err = controller.UpdateNAT(ctx, key, nat)
 	if err != nil {
@@ -86,8 +87,22 @@ func TestNAT(t *testing.T) {
 	if retrievedNAT.Target != "192.168.1.200" {
 		t.Fatalf("Retrieved NAT target does not match updated target: got %s, want %s", retrievedNAT.Target, "192.168.1.200")
 	}
-	if retrievedNAT.NoSync != "1" || retrievedNAT.SetLocalTag != "test_tag" {
+	if retrievedNAT.NoSync != "1" || retrievedNAT.SetLocalTag == nil || *retrievedNAT.SetLocalTag != "test_tag" {
 		t.Fatalf("Retrieved NAT flags do not match: %+v", retrievedNAT)
+	}
+
+	// A caller that leaves the newer fields unset must not clear them.
+	nat.NoSync = ""
+	nat.SetLocalTag = nil
+	if err := controller.UpdateNAT(ctx, key, nat); err != nil {
+		t.Fatalf("Failed to update NAT rule without the newer fields: %v", err)
+	}
+	retrievedNAT, err = controller.GetNAT(ctx, key)
+	if err != nil {
+		t.Fatalf("Failed to get NAT rule: %v", err)
+	}
+	if retrievedNAT.NoSync != "1" || retrievedNAT.SetLocalTag == nil || *retrievedNAT.SetLocalTag != "test_tag" {
+		t.Fatalf("Unset fields were cleared: nosync=%q tag=%v", retrievedNAT.NoSync, retrievedNAT.SetLocalTag)
 	}
 	if retrievedNAT.TargetPort != "9090" {
 		t.Fatalf("Retrieved NAT target port does not match updated target port: got %s, want %s", retrievedNAT.TargetPort, "9090")

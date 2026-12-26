@@ -254,25 +254,32 @@ resources:
         type: string
         key: nosync
         omitEmpty: true
+      # Pointers: nil leaves the value in OPNsense alone, so callers that
+      # don't set these fields keep it, while "" or [] still clears it.
       - name: Categories
-        type: SelectedMapList
+        type: "*api.SelectedMapList"
         key: categories
+        omitEmpty: true
       - name: PoolOptions
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: poolopts
+        omitEmpty: true
       - name: PoolOptionsSourceHashKey
-        type: string
+        type: "*string"
         key: poolopts_sourcehashkey
+        omitEmpty: true
       - name: EndpointIndependent
         type: string
         key: endpoint-independent
         omitEmpty: true
       - name: SetLocalTag
-        type: string
+        type: "*string"
         key: tag
+        omitEmpty: true
       - name: MatchLocalTag
-        type: string
+        type: "*string"
         key: tagged
+        omitEmpty: true
       - name: Description
         type: string
         key: description
