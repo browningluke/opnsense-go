@@ -88,6 +88,28 @@ resources:
           type: bool
           key: tentative
 
+  # Saved filter templates of Firewall > Log Files > Live View
+  # (model OPNsense/Diagnostics/Lvtemplate). No reconfigure: the GUI reads them directly.
+  - name: LiveViewTemplate
+    filename: lvtemplate
+    monad: template
+    endpoints:
+      add: "/diagnostics/lvtemplate/add_item"
+      get: "/diagnostics/lvtemplate/get_item"
+      update: "/diagnostics/lvtemplate/set_item"
+      delete: "/diagnostics/lvtemplate/del_item"
+      reconfigure: "null"
+    attrs:
+      - name: Name
+        type: string
+        key: name
+      - name: Or
+        type: string
+        key: or
+      - name: Filters
+        type: SelectedMapList
+        key: filters
+
 rpc:
   - name: "Netflow"
     filename: netflow
