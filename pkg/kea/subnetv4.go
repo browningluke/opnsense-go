@@ -20,26 +20,49 @@ var SubnetV4Opts = api.ReqOpts{
 // Data structs
 
 type OptionDataV4 struct {
-	DomainNameServers api.SelectedMapList        `json:"domain_name_servers"`
-	DomainSearch      api.SelectedMapListOrdered `json:"domain_search"`
-	Routers           api.SelectedMapList        `json:"routers"`
-	StaticRoutes      string                     `json:"static_routes"`
-	DomainName        string                     `json:"domain_name"`
-	NtpServers        api.SelectedMapList        `json:"ntp_servers"`
-	TimeServers       api.SelectedMapList        `json:"time_servers"`
-	TftpServerName    string                     `json:"tftp_server_name"`
-	BootFileName      string                     `json:"boot_file_name"`
+	DomainNameServers    api.SelectedMapList        `json:"domain_name_servers"`
+	DomainSearch         api.SelectedMapListOrdered `json:"domain_search"`
+	Routers              api.SelectedMapList        `json:"routers"`
+	StaticRoutes         string                     `json:"static_routes"`
+	DomainName           string                     `json:"domain_name"`
+	NtpServers           api.SelectedMapList        `json:"ntp_servers"`
+	TimeServers          api.SelectedMapList        `json:"time_servers"`
+	TftpServerName       string                     `json:"tftp_server_name"`
+	BootFileName         string                     `json:"boot_file_name"`
+	ClasslessStaticRoute *string                    `json:"classless_static_route,omitempty"`
+	V6OnlyPreferred      *string                    `json:"v6_only_preferred,omitempty"`
+	V4Dnr                *string                    `json:"v4_dnr,omitempty"`
 }
 
 type SubnetV4 struct {
-	Subnet                string       `json:"subnet"`
-	ValidLifetime         string       `json:"valid_lifetime"`
-	NextServer            string       `json:"next_server"`
-	Pools                 string       `json:"pools"`
-	MatchClientId         string       `json:"match-client-id"`
-	OptionDataAutoCollect string       `json:"option_data_autocollect"`
-	OptionData            OptionDataV4 `json:"option_data"`
-	Description           string       `json:"description"`
+	Subnet                     string               `json:"subnet"`
+	ValidLifetime              string               `json:"valid_lifetime"`
+	NextServer                 string               `json:"next_server"`
+	Pools                      string               `json:"pools"`
+	MatchClientId              string               `json:"match-client-id"`
+	OptionDataAutoCollect      string               `json:"option_data_autocollect"`
+	OptionData                 OptionDataV4         `json:"option_data"`
+	Option                     *api.SelectedMapList `json:"option,omitempty"`
+	Allocator                  *api.SelectedMap     `json:"allocator,omitempty"`
+	PingCheck                  string               `json:"ping_check,omitempty"`
+	DdnsForwardZone            *string              `json:"ddns_forward_zone,omitempty"`
+	DdnsReverseZone            *string              `json:"ddns_reverse_zone,omitempty"`
+	DdnsQualifyingSuffix       *string              `json:"ddns_qualifying_suffix,omitempty"`
+	DdnsDnsServer              *string              `json:"ddns_dns_server,omitempty"`
+	DdnsDnsPort                *string              `json:"ddns_dns_port,omitempty"`
+	DdnsDomainKeyName          *string              `json:"ddns_domain_key_name,omitempty"`
+	DdnsDomainKeySecret        *string              `json:"ddns_domain_key_secret,omitempty"`
+	DdnsDomainKeyAlgorithm     *api.SelectedMap     `json:"ddns_domain_key_algorithm,omitempty"`
+	DdnsOverrideNoUpdate       *string              `json:"ddns_override_no_update,omitempty"`
+	DdnsOverrideClientUpdate   *string              `json:"ddns_override_client_update,omitempty"`
+	DdnsUpdateOnRenew          *string              `json:"ddns_update_on_renew,omitempty"`
+	DdnsConflictResolutionMode *api.SelectedMap     `json:"ddns_conflict_resolution_mode,omitempty"`
+	Interface                  *api.SelectedMap     `json:"interface,omitempty"`
+	MatchCode                  *api.SelectedMap     `json:"match_code,omitempty"`
+	MatchEncoding              *api.SelectedMap     `json:"match_encoding,omitempty"`
+	MatchData                  *string              `json:"match_data,omitempty"`
+	SubnetId                   string               `json:"subnet_id,omitempty"`
+	Description                string               `json:"description"`
 }
 
 // CRUD operations
