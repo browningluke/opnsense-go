@@ -129,3 +129,30 @@ resources:
       - name: Description
         type: string
         key: descr
+
+rpc:
+  - name: "Gateways"
+    filename: gateways
+    customTypes:
+      GatewaySearchResponse:
+        - name: Rows
+          type: '[]GatewaySearchRow'
+          key: rows
+      # get_gateway only lists enabled interfaces as options, so a gateway on a
+      # disabled interface reads back with an empty interface. The search rows
+      # carry the stored interface identifier.
+      GatewaySearchRow:
+        - name: Uuid
+          type: string
+          key: uuid
+        - name: Name
+          type: string
+          key: name
+        - name: Interface
+          type: string
+          key: interface
+    rpc_calls:
+      - name: "Search"
+        method: "GET"
+        endpoint: "/routing/settings/search_gateway"
+        result_type: "GatewaySearchResponse"
