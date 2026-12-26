@@ -119,9 +119,14 @@ func TestOptionV4(t *testing.T) {
 		t.Fatalf("ReservationV4 client ID does not match: %+v", gotReservation)
 	}
 
-	// Allocator and ping check round-trip on the same subnet.
+	// Allocator and ping check round-trip on the same subnet. The model adds
+	// ping_check in 26.7.5 and subnet_id in 26.7.2; older targets ignore them.
+	v := opnsenseVersion(t)
+	hasPingCheck, hasSubnetId := !versionBelow(v, 26, 7, 5), !versionBelow(v, 26, 7, 2)
 	subnet.Allocator = ptr(api.SelectedMap("random"))
-	subnet.PingCheck = "1"
+	if hasPingCheck {
+		subnet.PingCheck = "1"
+	}
 	if err := controller.UpdateSubnetV4(ctx, subnetKey, subnet); err != nil {
 		t.Fatalf("Failed to update SubnetV4: %v", err)
 	}
@@ -129,7 +134,7 @@ func TestOptionV4(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get updated SubnetV4: %v", err)
 	}
-	if deref(gotSubnet.Allocator) != "random" || gotSubnet.PingCheck != "1" {
+	if deref(gotSubnet.Allocator) != "random" || (hasPingCheck && gotSubnet.PingCheck != "1") {
 		t.Fatalf("SubnetV4 allocator/ping_check not updated: %+v", gotSubnet)
 	}
 
@@ -148,7 +153,7 @@ func TestOptionV4(t *testing.T) {
 		t.Fatalf("Failed to get updated SubnetV4: %v", err)
 	}
 	if gotSubnet.ValidLifetime != "7200" || deref(gotSubnet.MatchCode) != "60" || deref(gotSubnet.MatchData) != "ubnt" ||
-		deref(gotSubnet.OptionData.ClasslessStaticRoute) == "" || deref(gotSubnet.OptionData.V6OnlyPreferred) != "300" || gotSubnet.SubnetId == "" {
+		deref(gotSubnet.OptionData.ClasslessStaticRoute) == "" || deref(gotSubnet.OptionData.V6OnlyPreferred) != "300" || (hasSubnetId && gotSubnet.SubnetId == "") {
 		t.Fatalf("SubnetV4 lifetime/match/option data not updated: %+v", gotSubnet)
 	}
 

@@ -53,7 +53,7 @@ func TestSubnetV6AutoCollect(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to get updated SubnetV6: %v", err)
 	}
-	if deref(got.ValidLifetime) != "3600" || deref(got.DdnsForwardZone) != "v6.example.com." || deref(got.DdnsUpdateOnRenew) != "1" || got.SubnetId == "" {
+	if deref(got.ValidLifetime) != "3600" || deref(got.DdnsForwardZone) != "v6.example.com." || deref(got.DdnsUpdateOnRenew) != "1" || (!versionBelow(opnsenseVersion(t), 26, 7, 2) && got.SubnetId == "") {
 		t.Fatalf("SubnetV6 lifetime/ddns not updated: %+v", got)
 	}
 }
