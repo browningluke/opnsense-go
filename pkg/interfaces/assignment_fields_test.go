@@ -47,15 +47,16 @@ func TestAssignmentDhcpFields(t *testing.T) {
 		Lock:              "0",
 		IPv4Type:          "dhcp",
 		IPv6Type:          "dhcp6",
-		AliasAddress:      "192.0.2.10",
-		AliasSubnet:       "24",
+		AliasAddress:      ptr("192.0.2.10"),
+		AliasSubnet:       ptr("24"),
+		DhcpRejectFrom:    &api.SelectedMapList{"192.0.2.254"},
 		DhcpHonourMtu:     "1",
-		DhcpVlanPrio:      "3",
+		DhcpVlanPrio:      ptr(api.SelectedMap("3")),
 		Dhcp6IaPdLen:      "8",
 		Dhcp6IaPdSendHint: "1",
 		Dhcp6PrefixOnly:   "1",
-		Dhcp6VlanPrio:     "3",
-		Track6PrefixRange: "",
+		Dhcp6VlanPrio:     ptr(api.SelectedMap("3")),
+		Track6PrefixRange: ptr(""),
 	}
 	ifname, err := c.AddAssignment(ctx, a)
 	if err != nil {
@@ -71,9 +72,9 @@ func TestAssignmentDhcpFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetAssignment: %v", err)
 	}
-	if got.AliasAddress != "192.0.2.10" || got.AliasSubnet != "24" || got.DhcpHonourMtu != "1" ||
-		got.DhcpVlanPrio != "3" || got.Dhcp6IaPdLen != "8" || got.Dhcp6IaPdSendHint != "1" ||
-		got.Dhcp6PrefixOnly != "1" || got.Dhcp6VlanPrio != "3" {
+	if deref(got.AliasAddress) != "192.0.2.10" || deref(got.AliasSubnet) != "24" || got.DhcpHonourMtu != "1" ||
+		deref(got.DhcpVlanPrio) != "3" || got.Dhcp6IaPdLen != "8" || got.Dhcp6IaPdSendHint != "1" ||
+		got.Dhcp6PrefixOnly != "1" || deref(got.Dhcp6VlanPrio) != "3" || len(deref(got.DhcpRejectFrom)) != 1 {
 		t.Fatalf("GetAssignment mismatch: %+v", got)
 	}
 
@@ -100,8 +101,33 @@ func TestAssignmentDhcpFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetAssignment after partial update: %v", err)
 	}
-	if got.Description != "TFTEST_FIELDS2" || got.AliasAddress != "192.0.2.10" || got.DhcpVlanPrio != "3" ||
-		got.Dhcp6IaPdLen != "4" || got.DisableVlanHwFilter != "1" || got.Dhcp6IaPdSendHint != "1" {
+	if got.Description != "TFTEST_FIELDS2" || deref(got.AliasAddress) != "192.0.2.10" || deref(got.DhcpVlanPrio) != "3" ||
+		got.Dhcp6IaPdLen != "4" || got.DisableVlanHwFilter != "1" || got.Dhcp6IaPdSendHint != "1" ||
+		len(deref(got.DhcpRejectFrom)) != 1 {
 		t.Fatalf("partial update cleared new fields: %+v", got)
 	}
+
+	// A caller that sets "" or [] clears the field.
+	old.AliasAddress, old.AliasSubnet, old.DhcpVlanPrio, old.DhcpRejectFrom = ptr(""), ptr(""), ptr(api.SelectedMap("")), &api.SelectedMapList{}
+	if err := c.UpdateAssignment(ctx, ifname, old); err != nil {
+		t.Fatalf("UpdateAssignment (clear): %v", err)
+	}
+	got, err = c.GetAssignment(ctx, ifname)
+	if err != nil {
+		t.Fatalf("GetAssignment after clear: %v", err)
+	}
+	if deref(got.AliasAddress) != "" || deref(got.AliasSubnet) != "" || deref(got.DhcpVlanPrio) != "" ||
+		len(deref(got.DhcpRejectFrom)) != 0 || deref(got.Dhcp6VlanPrio) != "3" {
+		t.Fatalf("clear not applied or cleared too much: %+v", got)
+	}
+}
+
+func ptr[T any](v T) *T { return &v }
+
+func deref[T any](p *T) T {
+	var zero T
+	if p == nil {
+		return zero
+	}
+	return *p
 }

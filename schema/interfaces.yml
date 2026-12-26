@@ -445,11 +445,12 @@ resources:
       - name: Track6PrefixId
         type: string
         key: track6-prefix-id
-      # Fields below were added after the first release: omitted when empty so callers
-      # that do not set them leave the stored value alone (dhcprejectfrom is a list and
-      # is always sent, so clearing it stays possible).
+      # Fields below were added after the first release. Text, number, select and list
+      # fields are pointers: nil leaves the stored value alone, so callers that don't set
+      # them keep it, while "" or [] still clears it. Booleans and the required selects
+      # (disablevlanhwfilter, dhcp6-ia-pd-len) are never empty, so plain omitEmpty is enough.
       - name: Media
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: media
         omitEmpty: true
       - name: HwSettingsOverwrite
@@ -473,34 +474,35 @@ resources:
         key: disablevlanhwfilter
         omitEmpty: true
       - name: AliasAddress
-        type: string
+        type: "*string"
         key: alias-address
         omitEmpty: true
       - name: AliasSubnet
-        type: string
+        type: "*string"
         key: alias-subnet
         omitEmpty: true
       - name: DhcpRejectFrom
-        type: SelectedMapList
+        type: "*api.SelectedMapList"
         key: dhcprejectfrom
+        omitEmpty: true
       - name: DhcpHonourMtu
         type: string
         key: dhcphonourmtu
         omitEmpty: true
       - name: DhcpVlanPrio
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: dhcpvlanprio
         omitEmpty: true
       - name: DhcpSendOptions
-        type: string
+        type: "*string"
         key: dhcp_send_options
         omitEmpty: true
       - name: DhcpRequestOptions
-        type: string
+        type: "*string"
         key: dhcp_request_options
         omitEmpty: true
       - name: Dhcp6VlanPrio
-        type: SelectedMap
+        type: "*api.SelectedMap"
         key: dhcp6vlanprio
         omitEmpty: true
       - name: Dhcp6IaPdLen
@@ -528,51 +530,51 @@ resources:
         key: dhcp6_rapid_commit
         omitEmpty: true
       - name: Dhcp6PrefixId
-        type: string
+        type: "*string"
         key: dhcp6-prefix-id
         omitEmpty: true
       - name: Dhcp6Ifid
-        type: string
+        type: "*string"
         key: dhcp6_ifid
         omitEmpty: true
       - name: Dhcp6AssocPd
-        type: string
+        type: "*string"
         key: dhcp6_assoc_pd
         omitEmpty: true
       - name: Dhcp6SendOptions
-        type: string
+        type: "*string"
         key: dhcp6_send_options
         omitEmpty: true
       - name: Dhcp6RequestOptions
-        type: string
+        type: "*string"
         key: dhcp6_request_options
         omitEmpty: true
       - name: Prefix6rd
-        type: string
+        type: "*string"
         key: prefix-6rd
         omitEmpty: true
       - name: Gateway6rd
-        type: string
+        type: "*string"
         key: gateway-6rd
         omitEmpty: true
       - name: Prefix6rdV4Plen
-        type: string
+        type: "*string"
         key: prefix-6rd-v4plen
         omitEmpty: true
       - name: Prefix6rdV4Addr
-        type: string
+        type: "*string"
         key: prefix-6rd-v4addr
         omitEmpty: true
       - name: Track6Ifid
-        type: string
+        type: "*string"
         key: track6_ifid
         omitEmpty: true
       - name: Track6PrefixRange
-        type: string
+        type: "*string"
         key: track6_prefix_range
         omitEmpty: true
       - name: Track6AssocPd
-        type: string
+        type: "*string"
         key: track6_assoc_pd
         omitEmpty: true
       - name: Dhcpd6Track6AllowOverride
