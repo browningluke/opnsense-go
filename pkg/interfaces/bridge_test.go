@@ -10,8 +10,8 @@ import (
 
 func TestBridge(t *testing.T) {
 	// OPNsense requires at least one member interface, and bridge changes are
-	// applied immediately. Only run where a safe member is explicitly provided
-	// (CI sets lan on its throwaway VM).
+	// applied immediately. Only run where a safe member is explicitly provided.
+	// CI leaves it unset: its VM has one NIC, and bridging it cuts off the API.
 	member := os.Getenv("OPNSENSE_TEST_BRIDGE_MEMBER")
 	if member == "" {
 		t.Skip("OPNSENSE_TEST_BRIDGE_MEMBER not set; skipping bridge integration test")
