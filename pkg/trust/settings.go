@@ -12,7 +12,8 @@ import (
 // Data structs
 
 type ActionResult struct {
-	Status string `json:"status"`
+	Status      string            `json:"status"`
+	Validations map[string]string `json:"validations,omitempty"`
 }
 
 type TrustSettings struct {
