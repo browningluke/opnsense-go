@@ -82,11 +82,11 @@ resources:
       - name: Nat64Prefix
         type: string
         key: nat64prefix
-      # 26.7+
+      # OPNsense 26.7.9 and later
       - name: Nat64PrefixLifetime
         type: string
         key: nat64prefixLifetime
-      # 26.7+
+      # OPNsense 26.1.7 and later
       - name: HopLimit
         type: string
         key: AdvCurHopLimit
