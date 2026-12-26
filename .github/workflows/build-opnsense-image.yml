@@ -1,0 +1,44 @@
+name: Build OPNsense Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/upgrade-opnsense.py'
+      - 'scripts/install-plugins.py'
+      - 'scripts/opnsense-plugins.txt'
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  delete-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete stale OPNsense image caches
+        run: |
+          # Delete by ID: the same key can exist on several refs, and deleting by
+          # key removes them all, so a later delete of that key would fail.
+          gh cache list --repo "$GITHUB_REPOSITORY" --limit 1000 --json id,key,ref \
+            --jq '.[] | select(.key | startswith("opnsense-image-")) | "\(.id) \(.ref) \(.key)"' | \
+            while read -r id ref key; do
+              echo "Deleting cache $id ($ref): $key"
+              gh cache delete "$id" --repo "$GITHUB_REPOSITORY"
+            done
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  opnsense-image:
+    needs: delete-cache
+    uses: ./.github/workflows/build-opnsense-image-reusable.yml
+    # Keep in step with the opnsense-image job in go-test-reusable.yml, or the
+    # weekly rebuild warms a cache key the tests never read.
+    with:
+      opnsense-version: '26.7'
+      opnsense-sha1: '85adfabb6b1e23beec8673e4bbe83e869666f954'
+      opnsense-target-patch: '26.7.11'

@@ -7,10 +7,7 @@ on:
     paths:
       - '**'
       - '!docs/**'
-      - '!scripts/**'
       - '!README.md'
-      - '.github/workflows/go-test-pr.yml'
-      - '.github/workflows/go-test-reusable.yml'
 
 permissions:
   contents: read
@@ -39,7 +36,7 @@ jobs:
           MOD_CHANGED=$(echo "$ALL_CHANGED" | grep -E '^go\.(mod|sum)$' || true)
           # Test pipeline itself: an edit here changes what "passing CI" means,
           # so it must run the full suite rather than being skipped as a non-Go change.
-          PIPELINE_CHANGED=$(echo "$ALL_CHANGED" | grep -E '^\.github/workflows/go-test-(pr|reusable)\.yml$' || true)
+          PIPELINE_CHANGED=$(echo "$ALL_CHANGED" | grep -E '^(\.github/workflows/(go-test-(pr|reusable)|build-opnsense-image-reusable)\.yml|scripts/.*)$' || true)
 
           if [ -z "$GO_FILES" ] && [ -z "$MOD_CHANGED" ] && [ -z "$PIPELINE_CHANGED" ]; then
             echo "No Go files changed — skipping tests"

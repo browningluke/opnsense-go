@@ -1,0 +1,12 @@
+# OPNsense plugins installed into the CI test image by install-plugins.py.
+# One package per line. Integration tests for plugin packages skip when the
+# plugin's API answers 404, so they still pass on instances without it.
+os-acme-client
+os-caddy
+os-ddclient
+os-frr
+os-haproxy
+os-hw-probe
+os-mdns-repeater
+os-ntopng
+os-redis
