@@ -254,6 +254,7 @@ rpc:
         - name: Stats
           type: string
           key: stats
+          omitEmpty: true
         - name: ActiveInterface
           type: SelectedMapList
           key: active_interface

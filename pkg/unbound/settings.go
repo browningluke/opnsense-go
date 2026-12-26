@@ -80,7 +80,7 @@ type Forwarding struct {
 type General struct {
 	Enabled           string              `json:"enabled"`
 	Port              string              `json:"port"`
-	Stats             string              `json:"stats"`
+	Stats             string              `json:"stats,omitempty"`
 	ActiveInterface   api.SelectedMapList `json:"active_interface"`
 	DNSSEC            string              `json:"dnssec"`
 	DNS64             string              `json:"dns64"`
