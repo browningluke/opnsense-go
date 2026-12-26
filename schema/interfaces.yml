@@ -87,6 +87,29 @@ resources:
         type: string
         key: description
 
+  # OPNsense 26.7.9 and later. deviceId and deviceName (tap0<deviceId>) are server-assigned.
+  - name: Tap
+    filename: tap
+    monad: tap
+    endpoints:
+      add: "/interfaces/tap_settings/addItem"
+      get: "/interfaces/tap_settings/getItem"
+      update: "/interfaces/tap_settings/setItem"
+      delete: "/interfaces/tap_settings/delItem"
+      reconfigure: "/interfaces/tap_settings/reconfigure"
+    attrs:
+      - name: DeviceId
+        type: string
+        key: deviceId
+        omitEmpty: true
+      - name: DeviceName
+        type: string
+        key: deviceName
+        omitEmpty: true
+      - name: Description
+        type: string
+        key: description
+
   - name: Gif
     filename: gif
     monad: gif
