@@ -46,15 +46,8 @@ func (s *SelectedMap) UnmarshalJSON(data []byte) error {
 		}
 		if listErr == nil {
 			for idx, v := range listValues {
-				if selectedBool, ok := v.Selected.(bool); ok {
-					if selectedBool {
-						*s = SelectedMap(strconv.Itoa(idx))
-					}
-				}
-				if selectedInt, ok := v.Selected.(float64); ok {
-					if selectedInt == 1 {
-						*s = SelectedMap(strconv.Itoa(idx))
-					}
+				if isSelected(v.Selected) {
+					*s = SelectedMap(strconv.Itoa(idx))
 				}
 			}
 			return nil
@@ -64,22 +57,18 @@ func (s *SelectedMap) UnmarshalJSON(data []byte) error {
 
 	// Find selected element
 	for k, v := range dataMap {
-		// If bool
-		if selectedBool, ok := v.Selected.(bool); ok {
-			if selectedBool {
-				*s = SelectedMap(k)
-			}
-		}
-
-		// If float64
-		if selectedInt, ok := v.Selected.(float64); ok {
-			if selectedInt == 1 {
-				*s = SelectedMap(k)
-			}
+		if isSelected(v.Selected) {
+			*s = SelectedMap(k)
 		}
 	}
 
 	return nil
+}
+
+// isSelected reports whether an option's "selected" value is set. Model
+// fields send true or 1; hand-written controllers (trust/crl) send "1".
+func isSelected(v any) bool {
+	return v == true || v == float64(1) || v == "1"
 }
 
 func (s *SelectedMap) String() string {
