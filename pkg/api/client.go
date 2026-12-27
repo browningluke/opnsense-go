@@ -157,7 +157,7 @@ func (c *Client) doRequest(ctx context.Context, method, endpoint string, body an
 	reqCopy.Header.Set("Authorization", "****************")
 
 	dReq, _ := httputil.DumpRequest(reqCopy, true)
-	logger.Println(fmt.Sprintf("\n%s\n", string(dReq)))
+	logger.Printf("\n%s\n\n", dReq)
 
 	// Do request
 	res, err := c.client.Do(req)
