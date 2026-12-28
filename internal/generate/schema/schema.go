@@ -34,14 +34,9 @@ func (a *AttrData) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	}
 
 	// Remap types to correct Go code
-	if d["type"] == "SelectedMap" {
-		a.Type = "api.SelectedMap"
-	} else if d["type"] == "SelectedMapList" {
-		a.Type = "api.SelectedMapList"
-	} else if d["type"] == "SelectedMapListNL" {
-		a.Type = "api.SelectedMapListNL"
-	} else if d["type"] == "SelectedMapListOrdered" {
-		a.Type = "api.SelectedMapListOrdered"
+	switch d["type"] {
+	case "SelectedMap", "SelectedMapList", "SelectedMapListNL", "SelectedMapListOrdered":
+		a.Type = "api." + d["type"]
 	}
 
 	return nil

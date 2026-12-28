@@ -61,15 +61,8 @@ func (g *Generator) Render(body string, data any) error {
 }
 
 func (g *Generator) Write() error {
-	f, err := os.OpenFile(g.filename, os.O_TRUNC|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		return fmt.Errorf("failed opening file %s\n  %w", g.filename, err)
-	}
-	defer f.Close()
-
-	if _, err = f.Write(g.rendered); err != nil {
+	if err := os.WriteFile(g.filename, g.rendered, 0644); err != nil {
 		return fmt.Errorf("failed writing file %s\n  %w", g.filename, err)
 	}
-
 	return nil
 }
